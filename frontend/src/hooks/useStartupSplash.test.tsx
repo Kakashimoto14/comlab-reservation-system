@@ -14,23 +14,23 @@ describe("useStartupSplash", () => {
     document.body.innerHTML = "";
   });
 
-  it("keeps the splash visible for at least the minimum duration", () => {
+  it("shows the splash until the session check finishes, with no added delay", () => {
     const { result, rerender } = renderHook(({ isReady }) => useStartupSplash(isReady), {
       initialProps: { isReady: false }
     });
 
     expect(result.current.showSplash).toBe(true);
-
-    act(() => {
-      vi.advanceTimersByTime(1100);
-    });
+    expect(document.body.dataset.comportStartup).toBe("loading");
 
     rerender({ isReady: true });
-    expect(result.current.showSplash).toBe(true);
 
-    act(() => {
-      vi.advanceTimersByTime(100);
-    });
+    expect(result.current.showSplash).toBe(false);
+    expect(document.body.dataset.comportStartup).toBe("ready");
+    expect(document.getElementById("app-startup-shell")).toBeNull();
+  });
+
+  it("never covers pages that do not need a session", () => {
+    const { result } = renderHook(() => useStartupSplash(false, true));
 
     expect(result.current.showSplash).toBe(false);
     expect(document.body.dataset.comportStartup).toBe("ready");

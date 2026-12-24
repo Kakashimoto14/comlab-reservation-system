@@ -16,6 +16,7 @@ import { Modal } from "../../components/ui/Modal";
 import { PageHeader } from "../../components/ui/PageHeader";
 import { Select } from "../../components/ui/Select";
 import { StatCard } from "../../components/ui/StatCard";
+import { reservationStatusLabels } from "../../utils/constants";
 import { StatusBadge } from "../../components/ui/StatusBadge";
 import { formatDate, formatDateTime, formatTimeRange, fullName } from "../../utils/format";
 
@@ -91,7 +92,7 @@ export const MyReservationsPage = () => {
         description="Track your reservation requests, approval status, staff remarks, and pending bookings."
       />
 
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <StatCard
           title="Total Requests"
           value={reservationTotals.total}
@@ -137,9 +138,9 @@ export const MyReservationsPage = () => {
               onChange={(event) => setStatusFilter(event.target.value)}
             >
               <option value="">All statuses</option>
-              {["PENDING", "APPROVED", "REJECTED", "CANCELLED", "COMPLETED"].map((status) => (
+              {(["PENDING", "APPROVED", "REJECTED", "CANCELLED", "COMPLETED"] as const).map((status) => (
                 <option key={status} value={status}>
-                  {status}
+                  {reservationStatusLabels[status]}
                 </option>
               ))}
             </Select>
@@ -180,7 +181,7 @@ export const MyReservationsPage = () => {
 
                   <div className="flex flex-wrap gap-2">
                     {reservation.status === "PENDING" ? (
-                      <Button variant="danger" onClick={() => setSelectedReservation(reservation)}>
+                      <Button variant="dangerQuiet" onClick={() => setSelectedReservation(reservation)}>
                         Cancel Request
                       </Button>
                     ) : null}
@@ -189,7 +190,7 @@ export const MyReservationsPage = () => {
 
                 <div className="mt-5 grid gap-4 text-sm text-slate-600 md:grid-cols-2 xl:grid-cols-4">
                   <div className="rounded-2xl bg-slate-50 p-4">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                    <p className="text-xs font-semibold text-slate-400">
                       Laboratory
                     </p>
                     <p className="mt-2 font-semibold text-slate-900">
@@ -198,7 +199,7 @@ export const MyReservationsPage = () => {
                     <p className="mt-1 text-slate-500">{reservation.laboratory?.roomCode}</p>
                   </div>
                   <div className="rounded-2xl bg-slate-50 p-4">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                    <p className="text-xs font-semibold text-slate-400">
                       Reservation Type
                     </p>
                     <p className="mt-2 font-semibold text-slate-900">{reservation.reservationType}</p>
@@ -207,7 +208,7 @@ export const MyReservationsPage = () => {
                     </p>
                   </div>
                   <div className="rounded-2xl bg-slate-50 p-4">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                    <p className="text-xs font-semibold text-slate-400">
                       Schedule
                     </p>
                     <p className="mt-2 font-semibold text-slate-900">
@@ -218,7 +219,7 @@ export const MyReservationsPage = () => {
                     </p>
                   </div>
                   <div className="rounded-2xl bg-slate-50 p-4">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                    <p className="text-xs font-semibold text-slate-400">
                       Review Remarks
                     </p>
                     <p className="mt-2 text-slate-600">
@@ -226,7 +227,7 @@ export const MyReservationsPage = () => {
                     </p>
                   </div>
                   <div className="rounded-2xl bg-slate-50 p-4">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                    <p className="text-xs font-semibold text-slate-400">
                       Last Updated
                     </p>
                     <p className="mt-2 font-semibold text-slate-900">

@@ -1,89 +1,125 @@
-import { ArrowRight, Building2, CalendarRange, ShieldCheck } from "lucide-react";
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
 
-import { Button } from "../../components/ui/Button";
-import { Card } from "../../components/ui/Card";
+import { ConflictTimeline } from "../../components/landing/ConflictTimeline";
+import { RoleTour } from "../../components/landing/RoleTour";
+import { RoomDemo } from "../../components/landing/RoomDemo";
+
+const focusRing =
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#22c7f2]";
+const primaryLink = `inline-flex min-h-12 items-center justify-center rounded-lg bg-[#1a4be8] px-6 text-[0.9375rem] font-semibold text-white transition-colors hover:bg-[#3565fb] ${focusRing}`;
+const secondaryLink = `inline-flex min-h-12 items-center justify-center rounded-lg border border-[#3a4b72] px-6 text-[0.9375rem] font-semibold text-white transition-colors hover:border-[#8fa5d6] ${focusRing}`;
+const container = "mx-auto w-full max-w-[82rem] px-4 sm:px-8";
 
 export const LandingPage = () => {
+  useEffect(() => {
+    document.title = "ComPort | Computer lab reservations";
+  }, []);
+
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[radial-gradient(circle_at_top,_rgba(73,111,182,0.18),_transparent_30%),linear-gradient(180deg,_#f8fafc,_#eef3fb)] px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
-      <div className="pointer-events-none absolute inset-0 opacity-30 [background-image:linear-gradient(rgba(73,111,182,0.08)_1px,transparent_1px),linear-gradient(90deg,rgba(73,111,182,0.08)_1px,transparent_1px)] [background-size:36px_36px]" />
-      <div className="comport-ambient-orb comport-ambient-orb-left" aria-hidden="true" />
-      <div className="comport-ambient-orb comport-ambient-orb-right" aria-hidden="true" />
-      <div className="relative z-10 mx-auto max-w-7xl comport-page-reveal">
-        <header className="comport-hero-surface flex flex-col gap-4 rounded-xl border border-white/80 bg-white/92 px-5 py-4 shadow-soft sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <div className="flex min-w-0 items-center gap-4">
-            <img
-              src="/comport-logo.png"
-              alt="ComPort logo"
-              className="h-12 w-12 rounded-2xl border border-white/80 bg-white object-cover p-1 shadow-soft"
-            />
-            <div className="min-w-0">
-              <p className="font-display text-xl font-bold text-slate-900">ComPort Reservation System</p>
-              <p className="mt-1 text-sm leading-5 text-slate-500">
-                Academic reservation platform for modern computer laboratory operations
-              </p>
-            </div>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            <Link to="/login">
-              <Button variant="outline">Login</Button>
-            </Link>
-            <Link to="/register">
-              <Button>Register as Student</Button>
-            </Link>
-          </div>
-        </header>
+    <div className="bg-[#070c18] font-body text-[#e9eef9]">
+      <header className={`${container} flex h-20 items-center justify-between gap-4`}>
+        <Link to="/" className={`flex items-center gap-3 rounded ${focusRing}`}>
+          <img src="/comport-logo.png" alt="" className="h-10 w-10 rounded-lg" />
+          <span className="font-display text-xl font-bold text-white">ComPort</span>
+        </Link>
+        <nav aria-label="Account" className="flex items-center gap-1 sm:gap-3">
+          <Link
+            to="/login"
+            className={`inline-flex min-h-11 items-center rounded-lg px-3 text-[0.9375rem] font-semibold text-[#c9d6f2] hover:text-white ${focusRing}`}
+          >
+            Log in
+          </Link>
+          <Link
+            to="/register"
+            className={`hidden min-h-11 items-center rounded-lg border border-[#3a4b72] px-4 text-[0.9375rem] font-semibold text-white transition-colors hover:border-[#8fa5d6] sm:inline-flex ${focusRing}`}
+          >
+            Create account
+          </Link>
+        </nav>
+      </header>
 
-        <section className="grid gap-10 py-12 sm:py-14 lg:grid-cols-[1.12fr_0.88fr] lg:items-center lg:py-16">
-          <div className="comport-hero-copy min-w-0">
-            <span className="inline-flex rounded-full bg-brand-100 px-4 py-2 text-xs font-semibold uppercase tracking-[0.25em] text-brand-700">
-              ComPort Campus Workflow
-            </span>
-            <h1 className="mt-6 font-display text-3xl font-bold leading-tight text-slate-900 sm:text-4xl lg:text-5xl">
-              A polished way to manage computer laboratory reservations, approvals, assistance, and reports.
+      <main>
+        <section
+          className={`${container} grid gap-10 pb-20 pt-8 lg:grid-cols-[minmax(0,6fr)_minmax(0,7fr)] lg:items-center lg:gap-16 lg:pb-28 lg:pt-10`}
+        >
+          <div>
+            <h1 className="max-w-[15ch] text-balance font-display text-[clamp(2.6rem,6vw,4.1rem)] font-extrabold leading-[0.98] tracking-[-0.03em] text-white">
+              Know your PC is free before you walk to the lab.
             </h1>
-            <p className="mt-5 max-w-2xl text-base leading-7 text-slate-600 sm:text-lg sm:leading-8">
-              Built for real academic operations with role-based dashboards, schedule-aware reservation requests, assistant support, conflict prevention, and accountable workflows.
+            <p className="mt-6 max-w-[34rem] text-lg leading-8 text-[#b4c2e0]">
+              ComPort is a reservation system for school computer labs. Students request a PC or a
+              whole room, staff approve it, and anything that would clash is refused.
             </p>
-            <div className="mt-8 flex flex-wrap gap-4">
-              <Link to="/register">
-                <Button>
-                  Start Student Registration
-                  <ArrowRight className="ml-2 h-4 w-4" />
-                </Button>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link to="/register" className={primaryLink}>
+                Create a student account
               </Link>
-              <Link to="/login">
-                <Button variant="outline">Login to Portal</Button>
-              </Link>
+              <a href="#try" className={`${secondaryLink} lg:hidden`}>
+                Try a booking
+              </a>
             </div>
           </div>
-
-          <div className="comport-feature-grid grid gap-4 sm:grid-cols-2">
-            <Card className="comport-feature-card bg-gradient-to-br from-brand-800 to-brand-600 text-white">
-              <Building2 className="h-8 w-8" />
-              <h3 className="mt-6 text-xl font-semibold leading-tight">Laboratory Management</h3>
-              <p className="mt-3 text-sm leading-6 text-brand-100">
-                Manage rooms, capacities, devices, statuses, and ready-to-deploy operational details.
-              </p>
-            </Card>
-            <Card className="comport-feature-card bg-white">
-              <CalendarRange className="h-8 w-8 text-accent" />
-              <h3 className="mt-6 text-xl font-semibold leading-tight text-slate-900">Reservation Workflow</h3>
-              <p className="mt-3 text-sm leading-6 text-slate-500">
-                Students request, staff review, and the system prevents invalid scheduling conflicts.
-              </p>
-            </Card>
-            <Card className="comport-feature-card bg-white sm:col-span-2">
-              <ShieldCheck className="h-8 w-8 text-success" />
-              <h3 className="mt-6 text-xl font-semibold leading-tight text-slate-900">Role-Based Security</h3>
-              <p className="mt-3 text-sm leading-6 text-slate-500">
-                JWT-authenticated accounts for admins, students, and laboratory staff with clean dashboards and protected routes.
-              </p>
-            </Card>
+          <div id="try" className="scroll-mt-4">
+            <RoomDemo />
           </div>
         </section>
-      </div>
+
+        <section className="border-t border-[#24314f] bg-[#0b1222]">
+          <div className={`${container} py-20 lg:py-28`}>
+            <h2 className="max-w-[18ch] text-balance font-display text-[clamp(2rem,4vw,3.25rem)] font-extrabold leading-[1.04] text-white">
+              What ComPort refuses to book
+            </h2>
+            <p className="mt-5 max-w-[38rem] text-base leading-7 text-[#b4c2e0]">
+              The server checks these rules on every request, so two people pressing send at the
+              same moment can't both get the seat.
+            </p>
+            <div className="mt-12">
+              <ConflictTimeline />
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-[#f1f4fa] text-slate-900">
+          <div className={`${container} py-20 lg:py-28`}>
+            <h2 className="max-w-[20ch] text-balance font-display text-[clamp(2rem,4vw,3.25rem)] font-extrabold leading-[1.04]">
+              Each role gets its own workspace
+            </h2>
+            <div className="mt-10">
+              <RoleTour />
+            </div>
+            <p className="mt-10 max-w-[44rem] text-base leading-7 text-slate-700">
+              Every role also has the ComPort Assistant. It answers questions such as which rooms are
+              open this week, and it asks for confirmation before it changes anything.
+            </p>
+          </div>
+        </section>
+
+        <section className={`${container} py-20 lg:py-24`}>
+          <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+            <h2 className="max-w-[16ch] text-balance font-display text-[clamp(2rem,4vw,3.25rem)] font-extrabold leading-[1.04] text-white">
+              Reserve your first session
+            </h2>
+            <div className="flex flex-wrap gap-3">
+              <Link to="/register" className={primaryLink}>
+                Create a student account
+              </Link>
+              <Link to="/login" className={secondaryLink}>
+                Log in
+              </Link>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="border-t border-[#24314f]">
+        <div
+          className={`${container} flex flex-col gap-2 py-8 text-sm text-[#9fb0d3] sm:flex-row sm:justify-between`}
+        >
+          <p>ComPort, computer lab reservations</p>
+          <p>Built with React, Express, Prisma and PostgreSQL</p>
+        </div>
+      </footer>
     </div>
   );
 };

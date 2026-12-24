@@ -170,7 +170,7 @@ const AdminScheduleWorkspace = () => {
           <div>Loading schedules...</div>
         ) : data?.length ? (
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-200 text-sm">
+            <table className="table-stack min-w-full divide-y divide-slate-200 text-sm">
               <thead>
                 <tr className="text-left text-slate-500">
                   <th className="py-3 pr-4">Laboratory</th>
@@ -183,18 +183,18 @@ const AdminScheduleWorkspace = () => {
               <tbody className="divide-y divide-slate-100">
                 {data.map((schedule) => (
                   <tr key={schedule.id}>
-                    <td className="py-4 pr-4">
+                    <td data-label="Laboratory" className="py-4 pr-4">
                       <p className="font-semibold text-slate-900">{schedule.laboratory?.name}</p>
                       <p className="mt-1 text-slate-500">{schedule.laboratory?.roomCode}</p>
                     </td>
-                    <td className="py-4 pr-4">{formatDate(schedule.date)}</td>
-                    <td className="py-4 pr-4">
+                    <td data-label="Date" className="py-4 pr-4">{formatDate(schedule.date)}</td>
+                    <td data-label="Time" className="py-4 pr-4">
                       {formatTimeRange(schedule.startTime, schedule.endTime)}
                     </td>
-                    <td className="py-4 pr-4">
+                    <td data-label="Status" className="py-4 pr-4">
                       <StatusBadge status={schedule.status} />
                     </td>
-                    <td className="py-4">
+                    <td data-label="Actions" className="py-4">
                       <div className="flex flex-wrap gap-2">
                         <Button
                           variant="outline"
@@ -205,7 +205,7 @@ const AdminScheduleWorkspace = () => {
                         >
                           Edit
                         </Button>
-                        <Button variant="danger" onClick={() => setScheduleToDelete(schedule)}>
+                        <Button variant="dangerQuiet" onClick={() => setScheduleToDelete(schedule)}>
                           Delete
                         </Button>
                       </div>
@@ -440,7 +440,7 @@ const StaffScheduleWorkspace = () => {
           </div>
         ) : mySchedules?.length ? (
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-200 text-sm">
+            <table className="table-stack min-w-full divide-y divide-slate-200 text-sm">
               <thead>
                 <tr className="text-left text-slate-500">
                   <th className="py-3 pr-4">Date</th>
@@ -452,14 +452,14 @@ const StaffScheduleWorkspace = () => {
               <tbody className="divide-y divide-slate-100">
                 {mySchedules.map((schedule) => (
                   <tr key={schedule.id}>
-                    <td className="py-4 pr-4">{formatDate(schedule.date)}</td>
-                    <td className="py-4 pr-4">
+                    <td data-label="Date" className="py-4 pr-4">{formatDate(schedule.date)}</td>
+                    <td data-label="Time" className="py-4 pr-4">
                       {formatTimeRange(schedule.startTime, schedule.endTime)}
                     </td>
-                    <td className="py-4 pr-4">
+                    <td data-label="Status" className="py-4 pr-4">
                       <StatusBadge status={schedule.status} />
                     </td>
-                    <td className="py-4">
+                    <td data-label="Actions" className="py-4">
                       <div className="flex flex-wrap gap-2">
                         <Button
                           variant="outline"
@@ -470,7 +470,7 @@ const StaffScheduleWorkspace = () => {
                         >
                           Edit
                         </Button>
-                        <Button variant="danger" onClick={() => setScheduleToDelete(schedule)}>
+                        <Button variant="dangerQuiet" onClick={() => setScheduleToDelete(schedule)}>
                           Delete
                         </Button>
                       </div>
@@ -495,7 +495,7 @@ const StaffScheduleWorkspace = () => {
         </div>
         {readOnlySchedules.length ? (
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-200 text-sm">
+            <table className="table-stack min-w-full divide-y divide-slate-200 text-sm">
               <thead>
                 <tr className="text-left text-slate-500">
                   <th className="py-3 pr-4">Laboratory</th>
@@ -507,15 +507,15 @@ const StaffScheduleWorkspace = () => {
               <tbody className="divide-y divide-slate-100">
                 {readOnlySchedules.map((schedule) => (
                   <tr key={schedule.id}>
-                    <td className="py-4 pr-4">
+                    <td data-label="Laboratory" className="py-4 pr-4">
                       {schedule.laboratory?.roomCode}
                       <p className="mt-1 text-slate-500">{schedule.laboratory?.name}</p>
                     </td>
-                    <td className="py-4 pr-4">{formatDate(schedule.date)}</td>
-                    <td className="py-4 pr-4">
+                    <td data-label="Date" className="py-4 pr-4">{formatDate(schedule.date)}</td>
+                    <td data-label="Time" className="py-4 pr-4">
                       {formatTimeRange(schedule.startTime, schedule.endTime)}
                     </td>
-                    <td className="py-4">
+                    <td data-label="Status" className="py-4">
                       <StatusBadge status={schedule.status} />
                     </td>
                   </tr>

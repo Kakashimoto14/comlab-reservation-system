@@ -115,10 +115,7 @@ export const RegisterPage = () => {
       <Card className="w-full max-w-xl">
         <div className="space-y-5">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.25em] text-brand-700">
-              Registration Complete
-            </p>
-            <h2 className="mt-3 font-display text-3xl font-bold text-slate-900">
+            <h2 className="font-display text-2xl font-bold text-slate-900">
               Verify your email before logging in
             </h2>
             <p className="mt-3 text-sm leading-6 text-slate-600">
@@ -160,10 +157,7 @@ export const RegisterPage = () => {
   return (
     <Card className="w-full max-w-xl">
       <div className="mb-8">
-        <p className="text-sm font-semibold uppercase tracking-[0.25em] text-brand-700">
-          Student Registration
-        </p>
-        <h2 className="mt-3 font-display text-3xl font-bold text-slate-900">
+        <h2 className="font-display text-2xl font-bold text-slate-900">
           Create a laboratory reservation account
         </h2>
       </div>

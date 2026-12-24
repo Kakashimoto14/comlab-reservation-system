@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import toast from "react-hot-toast";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import { assistantApi } from "../api/services";
 import { Button } from "../components/ui/Button";
@@ -113,7 +113,10 @@ const safetyFlowItems = [
 export const ReservationAssistantPage = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const [draft, setDraft] = useState("");
+  const location = useLocation();
+  const [draft, setDraft] = useState(
+    () => (location.state as { draft?: string } | null)?.draft ?? ""
+  );
   const [messages, setMessages] = useState<ConversationMessage[]>([]);
   const [assistantError, setAssistantError] = useState<string | null>(null);
   const [lastSubmittedMessage, setLastSubmittedMessage] = useState<string | null>(null);
@@ -155,7 +158,7 @@ export const ReservationAssistantPage = () => {
     const statusCode = axiosError.response?.status;
 
     if (statusCode === 401) {
-      const message = "Please log in to use ComPort GPT.";
+      const message = "Please log in to use ComPort Assistant.";
       setAssistantError(message);
       toast.error(message);
       navigate("/login", {
@@ -282,10 +285,10 @@ export const ReservationAssistantPage = () => {
     const descriptionTag = document.querySelector('meta[name="description"]');
     const previousDescription = descriptionTag?.getAttribute("content") ?? "";
 
-    document.title = "ComPort GPT | ComPort";
+    document.title = "ComPort Assistant | ComPort";
     descriptionTag?.setAttribute(
       "content",
-      "ComPort GPT is the role-aware system assistant for grounded reservation, schedule, and laboratory workflows."
+      "ComPort Assistant is the role-aware system assistant for grounded reservation, schedule, and laboratory workflows."
     );
 
     return () => {
@@ -440,7 +443,7 @@ export const ReservationAssistantPage = () => {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <section
-        aria-label="ComPort GPT assistant"
+        aria-label="ComPort Assistant"
         className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-soft"
       >
         <header className="relative z-10 flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur sm:px-5">
@@ -451,7 +454,7 @@ export const ReservationAssistantPage = () => {
               className="h-9 w-9 shrink-0 rounded-xl border border-slate-200 bg-white object-cover p-1"
             />
             <div className="min-w-0">
-              <h1 className="truncate text-sm font-bold text-slate-900 sm:text-base">ComPort GPT</h1>
+              <h1 className="truncate text-sm font-bold text-slate-900 sm:text-base">ComPort Assistant</h1>
               <p className="mt-0.5 flex items-center gap-1.5 text-xs text-slate-500">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
                 Ready <span className="text-slate-300" aria-hidden="true">·</span>
@@ -599,8 +602,8 @@ export const ReservationAssistantPage = () => {
               <Textarea
                 id="assistant-composer"
                 value={draft}
-                aria-label="Message ComPort GPT"
-                placeholder="Ask ComPort GPT..."
+                aria-label="Message ComPort Assistant"
+                placeholder="Ask ComPort Assistant..."
                 className="min-h-[2.75rem] max-h-32 resize-none border-0 bg-transparent px-2 py-2 text-sm leading-6 shadow-none focus:border-0 focus:shadow-none"
                 rows={2}
                 disabled={isBusy}
@@ -617,7 +620,7 @@ export const ReservationAssistantPage = () => {
 
               <Button
                 type="button"
-                aria-label={isBusy ? "ComPort GPT is working" : "Send message"}
+                aria-label={isBusy ? "ComPort Assistant is working" : "Send message"}
                 className="h-10 min-h-10 w-10 shrink-0 rounded-xl p-0"
                 disabled={!canSend}
                 onClick={() => sendMessage(draft)}
@@ -643,7 +646,7 @@ const EmptyState = ({
       <div className="mb-4 rounded-2xl border border-brand-100 bg-brand-50 p-3 text-brand-700">
         <MessageSquareText className="h-5 w-5" />
       </div>
-      <p className="font-display text-xl font-bold text-slate-900">ComPort GPT</p>
+      <p className="font-display text-xl font-bold text-slate-900">ComPort Assistant</p>
       <p className="mt-1 text-sm text-slate-500">How can I help you?</p>
       <div className="mt-5 flex flex-wrap justify-center gap-2">
       {prompts.map((prompt) => (
@@ -689,11 +692,11 @@ const ChatMessage = ({
       <p
         className={
           message.role === "user"
-            ? "mb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-brand-100"
-            : "mb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400"
+            ? "mb-1 text-[10px] font-semibold  text-brand-100"
+            : "mb-1 text-[10px] font-semibold  text-slate-400"
         }
       >
-        {message.role === "user" ? "You" : "ComPort GPT"}
+        {message.role === "user" ? "You" : "ComPort Assistant"}
       </p>
       <p className="whitespace-pre-line break-words">{message.content}</p>
 
@@ -735,11 +738,11 @@ const ChatMessage = ({
 const LoadingBubble = () => (
   <div className="flex justify-start">
     <div className="max-w-3xl px-1 py-1 text-sm text-slate-700">
-      <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">
-        ComPort GPT
+      <p className="mb-1 text-[10px] font-semibold text-slate-400">
+        ComPort Assistant
       </p>
       <div className="flex items-center gap-3">
-        <span className="text-sm font-medium text-slate-700">ComPort GPT is checking system records...</span>
+        <span className="text-sm font-medium text-slate-700">ComPort Assistant is checking system records...</span>
         <span className="comport-assistant-typing" aria-hidden="true">
           <span />
           <span />
@@ -860,14 +863,14 @@ const PendingActionCard = ({
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <p className="text-sm font-semibold text-slate-900">{action.title}</p>
-            <span className="rounded-full bg-white px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-brand-700">
+            <span className="rounded-full bg-white px-2 py-1 text-[10px] font-semibold text-brand-700">
               {action.requiredConfirmationLevel}
             </span>
           </div>
           <p className="mt-1 text-sm leading-6 text-slate-600">{action.summary}</p>
         </div>
         <div className="rounded-xl border border-brand-100 bg-white px-3 py-2 text-right">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">Affected</p>
+          <p className="text-[10px] font-semibold text-slate-400">Affected</p>
           <p className="mt-1 text-lg font-semibold text-slate-900">{action.affectedCount}</p>
         </div>
       </div>
@@ -879,7 +882,7 @@ const PendingActionCard = ({
 
       {action.warnings.length ? (
         <div className="mt-3 rounded-2xl border border-amber-200 bg-amber-50 px-3 py-3">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-amber-900">Warnings</p>
+          <p className="text-[10px] font-semibold text-amber-900">Warnings</p>
           <div className="mt-2 space-y-2">
             {action.warnings.map((warning) => (
               <div
@@ -895,7 +898,7 @@ const PendingActionCard = ({
 
       {requiresTypedConfirmation && action.confirmationPhrase ? (
         <div className="mt-3 space-y-2">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+          <p className="text-[11px] font-semibold text-slate-500">
             Type this phrase
           </p>
           <div className="rounded-2xl bg-slate-900 px-3 py-3 text-xs font-semibold tracking-[0.12em] text-white">
@@ -949,7 +952,7 @@ const PendingActionCard = ({
 
 const MetaTile = ({ label, value }: { label: string; value: string }) => (
   <div className="rounded-2xl border border-slate-200 bg-white px-3 py-2.5">
-    <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">{label}</p>
+    <p className="text-[10px] font-semibold text-slate-400">{label}</p>
     <p className="mt-1 text-sm font-semibold text-slate-900">{value}</p>
   </div>
 );
@@ -1062,7 +1065,7 @@ const AssistantPresentationCard = ({
                 <p className="text-sm font-semibold text-slate-900">
                   {reservation.roomCode} - {reservation.laboratoryName}
                 </p>
-                <span className="rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-700">
+                <span className="rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold text-slate-700">
                   {reservation.status}
                 </span>
               </div>
@@ -1095,7 +1098,7 @@ const AssistantPresentationCard = ({
       <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm font-semibold text-slate-900">{presentation.user.name}</p>
-          <span className="rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-700">
+          <span className="rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold text-slate-700">
             {roleLabels[presentation.user.role]}
           </span>
         </div>
@@ -1128,7 +1131,7 @@ const AssistantPresentationCard = ({
             <div key={notification.id} className="rounded-2xl border border-slate-200 bg-slate-50 p-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-sm font-semibold text-slate-900">{notification.subject}</p>
-                <span className="rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-700">
+                <span className="rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold text-slate-700">
                   {notification.readAt ? "Read" : "Unread"}
                 </span>
               </div>
@@ -1151,7 +1154,7 @@ const AssistantPresentationCard = ({
         <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
           {presentation.items.map((item) => (
             <div key={item.label} className="rounded-2xl border border-slate-200 bg-slate-50 p-3">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">
+              <p className="text-[10px] font-semibold text-slate-400">
                 {item.label}
               </p>
               <p className="mt-1.5 text-lg font-semibold text-slate-900">{item.value}</p>
@@ -1171,7 +1174,7 @@ const AssistantPresentationCard = ({
             <div key={activity.id} className="rounded-2xl border border-slate-200 bg-slate-50 p-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-sm font-semibold text-slate-900">{activity.description}</p>
-                <span className="rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-700">
+                <span className="rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold text-slate-700">
                   {activity.action}
                 </span>
               </div>
@@ -1204,7 +1207,7 @@ const AssistantPresentationCard = ({
             <div key={user.id} className="rounded-2xl border border-slate-200 bg-slate-50 px-3 py-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-sm font-semibold text-slate-900">{user.name}</p>
-                <span className="rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-700">
+                <span className="rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold text-slate-700">
                   {roleLabels[user.role]}
                 </span>
               </div>
@@ -1227,7 +1230,7 @@ const AssistantPresentationCard = ({
           <p className="text-sm font-semibold text-slate-900">
             {presentation.laboratory.roomCode} - {presentation.laboratory.name}
           </p>
-          <span className="rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-700">
+          <span className="rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold text-slate-700">
             {presentation.laboratory.status}
           </span>
         </div>
@@ -1256,7 +1259,7 @@ const AssistantPresentationCard = ({
                 <p className="text-sm font-semibold text-slate-900">
                   {laboratory.roomCode} - {laboratory.name}
                 </p>
-                <span className="rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-700">
+                <span className="rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold text-slate-700">
                   {laboratory.status}
                 </span>
               </div>
@@ -1300,7 +1303,7 @@ const AssistantPresentationCard = ({
         <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
           {presentation.items.map((item) => (
             <div key={item.label} className="rounded-2xl border border-slate-200 bg-slate-50 p-3">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">
+              <p className="text-[10px] font-semibold text-slate-400">
                 {item.label}
               </p>
               <p className="mt-1.5 text-sm font-semibold text-slate-900">{item.value}</p>
@@ -1369,7 +1372,7 @@ const PresentationHeader = ({
         {subtitle ? <p className="mt-0.5 text-xs text-slate-500">{subtitle}</p> : null}
       </div>
       {badge ? (
-        <span className="rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-700">
+        <span className="rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold text-slate-700">
           {badge}
         </span>
       ) : null}
@@ -1379,7 +1382,7 @@ const PresentationHeader = ({
 
 const CapabilityBlock = ({ title, items }: { title: string; items: string[] }) => (
   <div className="space-y-2">
-    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">{title}</p>
+    <p className="text-[11px] font-semibold text-slate-500">{title}</p>
     <div className="space-y-2 text-sm text-slate-600">
       {items.map((item) => (
         <div key={item} className="rounded-2xl border border-slate-200 bg-white px-3 py-2.5 leading-5">

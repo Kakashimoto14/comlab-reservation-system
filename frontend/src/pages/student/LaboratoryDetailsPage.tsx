@@ -7,6 +7,7 @@ import { isSameDay } from "date-fns";
 import { laboratoryApi } from "../../api/services";
 import { Button } from "../../components/ui/Button";
 import { Card } from "../../components/ui/Card";
+import { LaboratoryImage } from "../../components/ui/LaboratoryImage";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { PageHeader } from "../../components/ui/PageHeader";
 import { StatusBadge } from "../../components/ui/StatusBadge";
@@ -75,20 +76,12 @@ export const LaboratoryDetailsPage = () => {
       />
 
       <div className="grid gap-6 lg:grid-cols-[1.3fr_0.7fr]">
-        <Card className="overflow-hidden p-0">
-          <div className="h-80 bg-slate-200">
-            {data.imageUrl ? (
-              <img className="h-full w-full object-cover" src={data.imageUrl} alt={data.name} />
-            ) : (
-              <div className="flex h-full items-center justify-center bg-slate-100 text-sm font-medium text-slate-400">
-                No laboratory image available
-              </div>
-            )}
-          </div>
+        <Card className="overflow-hidden !p-0">
+          <LaboratoryImage src={data.imageUrl} roomCode={data.roomCode} className="h-72" />
           <div className="p-6">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-sm uppercase tracking-[0.25em] text-slate-500">Room Overview</p>
+                <p className="text-sm text-slate-500">Room Overview</p>
                 <h2 className="mt-2 text-3xl font-semibold text-slate-900">{data.roomCode}</h2>
               </div>
               <StatusBadge status={data.status} />

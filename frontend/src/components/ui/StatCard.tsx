@@ -13,16 +13,14 @@ export const StatCard = ({
   helper: string;
   icon: LucideIcon;
 }) => (
-  <Card className="bg-gradient-to-br from-white to-brand-50/80">
-    <div className="flex min-h-28 items-start justify-between gap-4">
-      <div className="min-w-0">
-        <p className="text-sm font-semibold text-slate-500">{title}</p>
-        <h3 className="mt-3 text-3xl font-bold leading-none text-slate-900">{value}</h3>
-        <p className="mt-3 text-sm leading-5 text-slate-500">{helper}</p>
-      </div>
-      <div className="shrink-0 rounded-xl bg-brand-700/10 p-3 text-brand-700">
-        <Icon className="h-6 w-6" />
-      </div>
+  <Card className="!p-4 sm:!p-5">
+    <div className="flex items-start justify-between gap-2">
+      <p className="text-sm font-medium leading-5 text-slate-600">{title}</p>
+      <Icon className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
     </div>
+    <p className="mt-3 font-display text-3xl font-bold leading-none tabular-nums text-slate-900">
+      {value}
+    </p>
+    <p className="mt-2 text-xs leading-5 text-slate-500 sm:text-sm">{helper}</p>
   </Card>
 );

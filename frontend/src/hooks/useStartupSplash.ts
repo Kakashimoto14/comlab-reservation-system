@@ -1,50 +1,29 @@
 import { useEffect, useState } from "react";
 
-const MIN_SPLASH_DURATION_MS = 1200;
 const MAX_SPLASH_DURATION_MS = 6500;
 
-export const useStartupSplash = (isReady: boolean) => {
-  const [minimumElapsed, setMinimumElapsed] = useState(false);
+/**
+ * Covers the app only while the session check is running. Pages that do not
+ * need a session pass `skip`, so visitors never wait on the API to see them.
+ */
+export const useStartupSplash = (isReady: boolean, skip = false) => {
   const [safetyElapsed, setSafetyElapsed] = useState(false);
 
   useEffect(() => {
-    const minimumTimer = window.setTimeout(() => {
-      setMinimumElapsed(true);
-    }, MIN_SPLASH_DURATION_MS);
-    const safetyTimer = window.setTimeout(() => {
-      setSafetyElapsed(true);
-    }, MAX_SPLASH_DURATION_MS);
+    const safetyTimer = window.setTimeout(() => setSafetyElapsed(true), MAX_SPLASH_DURATION_MS);
 
-    return () => {
-      window.clearTimeout(minimumTimer);
-      window.clearTimeout(safetyTimer);
-    };
+    return () => window.clearTimeout(safetyTimer);
   }, []);
 
-  const showSplash = !safetyElapsed && (!minimumElapsed || !isReady);
+  const showSplash = !skip && !safetyElapsed && !isReady;
 
   useEffect(() => {
-    if (typeof document === "undefined") {
-      return;
-    }
-
     document.body.dataset.comportStartup = showSplash ? "loading" : "ready";
 
     if (!showSplash) {
-      const startupShell = document.getElementById("app-startup-shell");
-      const cleanupTimer = window.setTimeout(() => {
-        startupShell?.remove();
-      }, 220);
-
-      return () => {
-        window.clearTimeout(cleanupTimer);
-      };
+      document.getElementById("app-startup-shell")?.remove();
     }
-
-    return;
   }, [showSplash]);
 
-  return {
-    showSplash
-  };
+  return { showSplash };
 };

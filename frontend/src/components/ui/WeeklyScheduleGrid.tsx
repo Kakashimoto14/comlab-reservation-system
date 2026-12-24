@@ -62,7 +62,7 @@ export const WeeklyScheduleGrid = ({
     <div className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-soft sm:p-5">
       <div className="flex flex-col gap-4 border-b border-slate-100 pb-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-slate-400">
+          <p className="text-xs font-semibold text-slate-500">
             Weekly Timetable
           </p>
           <h3 className="mt-2 text-lg font-semibold leading-tight text-slate-900 sm:text-xl">
@@ -73,6 +73,7 @@ export const WeeklyScheduleGrid = ({
           <Button
             variant="secondary"
             type="button"
+            aria-label="Previous week"
             onClick={() => setWeekAnchorDate((currentDate) => addWeeks(currentDate, -1))}
           >
             <ChevronLeft className="h-4 w-4" />
@@ -87,6 +88,7 @@ export const WeeklyScheduleGrid = ({
           <Button
             variant="secondary"
             type="button"
+            aria-label="Next week"
             onClick={() => setWeekAnchorDate((currentDate) => addWeeks(currentDate, 1))}
           >
             <ChevronRight className="h-4 w-4" />
@@ -95,7 +97,7 @@ export const WeeklyScheduleGrid = ({
       </div>
 
       {hasWeeklySchedules ? (
-        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-7">
+        <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-7 xl:gap-2">
           {weekDays.map((day) => {
             const daySchedules = filterSchedulesByDate(schedules, day).sort((left, right) =>
               left.startTime.localeCompare(right.startTime)
@@ -106,7 +108,9 @@ export const WeeklyScheduleGrid = ({
                 key={day.toISOString()}
                 type="button"
                 className={clsx(
-                  "min-w-0 rounded-xl border p-4 text-left transition focus:outline-none focus:ring-2 focus:ring-brand-300 focus:ring-offset-2",
+                  "min-w-0 flex-col justify-start rounded-xl border p-4 text-left transition xl:flex xl:p-3",
+                  daySchedules.length ? "flex" : "hidden",
+                  "focus:outline-none focus:ring-2 focus:ring-brand-300 focus:ring-offset-2",
                   selectedDate && isSameDay(day, selectedDate)
                     ? "border-brand-300 bg-brand-50"
                     : "border-slate-200 bg-slate-50/80 hover:border-brand-200"
@@ -115,7 +119,7 @@ export const WeeklyScheduleGrid = ({
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                    <p className="text-xs font-semibold text-slate-500">
                       {format(day, "EEE")}
                     </p>
                     <p className="mt-1 text-lg font-semibold leading-tight text-slate-900">
@@ -123,7 +127,7 @@ export const WeeklyScheduleGrid = ({
                     </p>
                   </div>
                   {selectedDate && isSameDay(day, selectedDate) ? (
-                    <span className="rounded-full bg-brand-600 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-white">
+                    <span className="rounded-full bg-brand-600 px-2.5 py-1 text-[10px] font-semibold text-white">
                       Selected
                     </span>
                   ) : null}
@@ -145,9 +149,9 @@ export const WeeklyScheduleGrid = ({
                       return (
                         <div
                           key={schedule.id}
-                          className="rounded-xl border border-slate-100 bg-white p-3 shadow-soft"
+                          className="border-t border-slate-200 pt-3"
                         >
-                          <div className="flex items-center justify-between gap-2">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
                             <p className="text-sm font-semibold text-slate-900">
                               {formatTimeRange(schedule.startTime, schedule.endTime)}
                             </p>
@@ -156,14 +160,14 @@ export const WeeklyScheduleGrid = ({
 
                           {occupiedWindows.length ? (
                             <div className="mt-3">
-                              <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                              <p className="text-xs font-semibold text-slate-500">
                                 Occupied
                               </p>
                               <div className="mt-2 flex flex-wrap gap-1.5">
                                 {occupiedWindows.map((window) => (
                                   <span
                                     key={`${schedule.id}-${window.startTime}-${window.endTime}`}
-                                    className="rounded-full bg-rose-100 px-2 py-1 text-[11px] font-semibold text-rose-700"
+                                    className="rounded-md bg-rose-100 px-2 py-1 text-xs font-semibold text-rose-700"
                                   >
                                     {formatTimeRange(window.startTime, window.endTime)}
                                   </span>
@@ -174,14 +178,14 @@ export const WeeklyScheduleGrid = ({
 
                           {freeWindows.length ? (
                             <div className="mt-3">
-                              <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
-                                Open Slots
+                              <p className="text-xs font-semibold text-slate-500">
+                                Open
                               </p>
                               <div className="mt-2 flex flex-wrap gap-1.5">
                                 {freeWindows.map((window) => (
                                   <span
                                     key={`${schedule.id}-free-${window.startTime}-${window.endTime}`}
-                                    className="rounded-full bg-emerald-100 px-2 py-1 text-[11px] font-semibold text-emerald-700"
+                                    className="rounded-md bg-emerald-100 px-2 py-1 text-xs font-semibold text-emerald-700"
                                   >
                                     {formatTimeRange(window.startTime, window.endTime)}
                                   </span>
@@ -198,8 +202,8 @@ export const WeeklyScheduleGrid = ({
                     })}
                   </div>
                 ) : (
-                  <div className="mt-4 rounded-2xl border border-dashed border-slate-200 bg-white p-4 text-sm text-slate-500">
-                    No published schedules on this day.
+                  <div className="mt-3 text-xs leading-5 text-slate-500">
+                    No schedule
                   </div>
                 )}
               </button>

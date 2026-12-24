@@ -1,3 +1,4 @@
+import { ImageOff } from "lucide-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AxiosError } from "axios";
@@ -122,13 +123,13 @@ const StaffLaboratoryWorkspace = () => {
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="rounded-2xl bg-slate-50 p-4">
-                <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                <p className="text-xs font-semibold text-slate-400">
                   Capacity
                 </p>
                 <p className="mt-2 text-lg font-semibold text-slate-900">{myLab.capacity}</p>
               </div>
               <div className="rounded-2xl bg-slate-50 p-4">
-                <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                <p className="text-xs font-semibold text-slate-400">
                   Registered PCs
                 </p>
                 <p className="mt-2 text-lg font-semibold text-slate-900">
@@ -136,7 +137,7 @@ const StaffLaboratoryWorkspace = () => {
                 </p>
               </div>
               <div className="rounded-2xl bg-slate-50 p-4 sm:col-span-2">
-                <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                <p className="text-xs font-semibold text-slate-400">
                   Location
                 </p>
                 <p className="mt-2 text-sm font-medium text-slate-900">
@@ -169,7 +170,7 @@ const StaffLaboratoryWorkspace = () => {
           </div>
         ) : pcs?.length ? (
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-200 text-sm">
+            <table className="table-stack min-w-full divide-y divide-slate-200 text-sm">
               <thead>
                 <tr className="text-left text-slate-500">
                   <th className="py-3 pr-4">PC</th>
@@ -180,11 +181,11 @@ const StaffLaboratoryWorkspace = () => {
               <tbody className="divide-y divide-slate-100">
                 {pcs.map((pc) => (
                   <tr key={pc.id}>
-                    <td className="py-4 pr-4 font-medium text-slate-900">{pc.pcNumber}</td>
-                    <td className="py-4 pr-4">
+                    <td data-label="PC" className="py-4 pr-4 font-medium text-slate-900">{pc.pcNumber}</td>
+                    <td data-label="Current Status" className="py-4 pr-4">
                       <StatusBadge status={pc.status} />
                     </td>
-                    <td className="py-4">
+                    <td data-label="Update Status" className="py-4">
                       <Select
                         value={pc.status}
                         onChange={(event) =>
@@ -224,7 +225,7 @@ const StaffLaboratoryWorkspace = () => {
         </div>
         {otherLaboratories.length ? (
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-200 text-sm">
+            <table className="table-stack min-w-full divide-y divide-slate-200 text-sm">
               <thead>
                 <tr className="text-left text-slate-500">
                   <th className="py-3 pr-4">Laboratory</th>
@@ -236,17 +237,17 @@ const StaffLaboratoryWorkspace = () => {
               <tbody className="divide-y divide-slate-100">
                 {otherLaboratories.map((laboratory) => (
                   <tr key={laboratory.id}>
-                    <td className="py-4 pr-4">
+                    <td data-label="Laboratory" className="py-4 pr-4">
                       <p className="font-semibold text-slate-900">{laboratory.name}</p>
                       <p className="mt-1 text-slate-500">
                         {laboratory.roomCode} | {laboratory.building}
                       </p>
                     </td>
-                    <td className="py-4 pr-4">
+                    <td data-label="Availability" className="py-4 pr-4">
                       <StatusBadge status={laboratory.availabilityStatus} />
                     </td>
-                    <td className="py-4 pr-4">{laboratory.availableScheduleCount} open blocks</td>
-                    <td className="py-4">
+                    <td data-label="Schedules" className="py-4 pr-4">{laboratory.availableScheduleCount} open blocks</td>
+                    <td data-label="PC Load" className="py-4">
                       {laboratory.occupiedPcCount}/{laboratory.totalPcCount} occupied
                     </td>
                   </tr>
@@ -412,7 +413,7 @@ const AdminLaboratoryWorkspace = () => {
           <div>Loading laboratories...</div>
         ) : data?.length ? (
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-200 text-sm">
+            <table className="table-stack min-w-full divide-y divide-slate-200 text-sm">
               <thead>
                 <tr className="text-left text-slate-500">
                   <th className="py-3 pr-4">Laboratory</th>
@@ -426,19 +427,17 @@ const AdminLaboratoryWorkspace = () => {
               <tbody className="divide-y divide-slate-100">
                 {data.map((laboratory) => (
                   <tr key={laboratory.id}>
-                    <td className="py-4 pr-4">
+                    <td data-label="Laboratory" className="py-4 pr-4">
                       <div className="flex items-center gap-3">
                         {laboratory.imageUrl ? (
                           <img
                             src={laboratory.imageUrl}
                             alt={laboratory.name}
-                            className="h-12 w-12 rounded-2xl border border-slate-200 object-cover"
+                            className="h-12 w-12 overflow-hidden rounded-xl border border-slate-200 object-cover"
                           />
                         ) : (
-                          <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-slate-50 text-xs text-slate-400">
-                            No
-                            <br />
-                            image
+                          <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-slate-50 text-slate-400">
+                            <ImageOff className="h-4 w-4" aria-label="No image" />
                           </div>
                         )}
                         <div>
@@ -447,22 +446,22 @@ const AdminLaboratoryWorkspace = () => {
                         </div>
                       </div>
                     </td>
-                    <td className="py-4 pr-4">
+                    <td data-label="Location" className="py-4 pr-4">
                       <p>{laboratory.building}</p>
                       <p className="mt-1 text-slate-500">{laboratory.location ?? "Not specified"}</p>
                     </td>
-                    <td className="py-4 pr-4">
+                    <td data-label="Capacity" className="py-4 pr-4">
                       {laboratory.capacity} seats / {laboratory.computerCount} computers
                     </td>
-                    <td className="py-4 pr-4">
+                    <td data-label="Custodian" className="py-4 pr-4">
                       {laboratory.custodian
                         ? `${laboratory.custodian.firstName} ${laboratory.custodian.lastName}`
                         : "Unassigned"}
                     </td>
-                    <td className="py-4 pr-4">
+                    <td data-label="Status" className="py-4 pr-4">
                       <StatusBadge status={laboratory.status} />
                     </td>
-                    <td className="py-4">
+                    <td data-label="Actions" className="py-4">
                       <div className="flex flex-wrap gap-2">
                         <Button
                           variant="outline"
@@ -473,7 +472,7 @@ const AdminLaboratoryWorkspace = () => {
                         >
                           Edit
                         </Button>
-                        <Button variant="danger" onClick={() => setLaboratoryToDelete(laboratory)}>
+                        <Button variant="dangerQuiet" onClick={() => setLaboratoryToDelete(laboratory)}>
                           Delete
                         </Button>
                       </div>

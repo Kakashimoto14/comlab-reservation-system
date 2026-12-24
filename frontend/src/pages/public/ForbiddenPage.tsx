@@ -16,7 +16,7 @@ export const ForbiddenPage = () => {
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-rose-100 text-rose-600">
           <ShieldX className="h-8 w-8" />
         </div>
-        <p className="mt-6 text-sm font-semibold uppercase tracking-[0.3em] text-rose-500">
+        <p className="mt-6 text-sm font-semibold text-rose-500">
           Access Restricted
         </p>
         <h1 className="mt-3 font-display text-3xl font-semibold text-slate-900">

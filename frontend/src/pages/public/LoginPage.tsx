@@ -121,14 +121,11 @@ export const LoginPage = () => {
   return (
     <Card className="w-full max-w-md">
       <div className="mb-8">
-        <p className="text-sm font-semibold uppercase tracking-[0.25em] text-brand-700">
-          User Login
-        </p>
-        <h2 className="mt-3 font-display text-3xl font-bold text-slate-900">
-          Access your reservation portal
+        <h2 className="font-display text-2xl font-bold text-slate-900">
+          Log in to ComPort
         </h2>
         <p className="mt-2 text-sm text-slate-500">
-          Use your registered account to continue securely.
+          Use the email you registered with.
         </p>
       </div>
 
@@ -181,12 +178,6 @@ export const LoginPage = () => {
         ) : null}
       </form>
 
-      <div className="mt-4">
-        <Button type="button" variant="secondary" fullWidth onClick={resetSession}>
-          Clear Active Session
-        </Button>
-      </div>
-
       <p className="mt-6 text-sm text-slate-500">
         No account yet?{" "}
         <Link className="font-semibold text-brand-700" to="/register">
@@ -198,6 +189,12 @@ export const LoginPage = () => {
         <Link className="font-semibold text-brand-700" to="/forgot-password">
           Reset it here
         </Link>
+      </p>
+      <p className="mt-3 text-sm text-slate-500">
+        Trouble signing in?{" "}
+        <button type="button" className="font-semibold text-brand-700" onClick={resetSession}>
+          Clear the saved session
+        </button>
       </p>
     </Card>
   );

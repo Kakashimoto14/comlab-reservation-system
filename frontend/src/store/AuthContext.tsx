@@ -7,9 +7,11 @@ import {
   type PropsWithChildren
 } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import type { AxiosError } from "axios";
 
 import { authApi } from "../api/services";
 import { subscribeToAuthFailures } from "../api/client";
+import { writeSessionHint } from "../utils/sessionHint";
 import type { AuthActionResponse, AuthResponse, User } from "../types/api";
 
 const ASSISTANT_SESSION_STORAGE_KEY = "comportAssistantConversation";
@@ -46,10 +48,16 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
         const profile = await authApi.me();
 
         if (isMounted) {
+          writeSessionHint(true);
           setUser(profile);
         }
-      } catch (_error) {
+      } catch (error) {
         if (isMounted) {
+          // An unreachable API is not a sign-out, so keep the hint in that case.
+          if ((error as AxiosError).response) {
+            writeSessionHint(false);
+          }
+
           setUser(null);
         }
       } finally {
@@ -69,6 +77,7 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
   useEffect(() => {
     return subscribeToAuthFailures(() => {
       clearClientState(user?.id);
+      writeSessionHint(false);
       setUser(null);
       setInitialized(true);
     });
@@ -79,6 +88,7 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
   ): Promise<AuthResponse> => {
     const response = await action();
     clearClientState(user?.id);
+    writeSessionHint(true);
     setUser(response.user);
     return response;
   };
@@ -92,6 +102,7 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
       logout: () => {
         void authApi.logout().catch(() => undefined);
         clearClientState(user?.id);
+        writeSessionHint(false);
         setUser(null);
       },
       setCurrentUser: (nextUser) => setUser(nextUser)

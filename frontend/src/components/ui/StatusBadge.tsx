@@ -24,7 +24,7 @@ const statusStyles: Record<Status, string> = {
   APPROVED: "bg-emerald-100 text-emerald-800",
   REJECTED: "bg-rose-100 text-rose-800",
   CANCELLED: "bg-slate-200 text-slate-700",
-  COMPLETED: "bg-teal-100 text-teal-800",
+  COMPLETED: "bg-brand-100 text-brand-800",
   AVAILABLE: "bg-emerald-100 text-emerald-800",
   UNAVAILABLE: "bg-slate-200 text-slate-700",
   MAINTENANCE: "bg-orange-100 text-orange-700",
@@ -42,7 +42,7 @@ const statusStyles: Record<Status, string> = {
 export const StatusBadge = ({ status }: { status: Status }) => (
   <span
     className={clsx(
-      "inline-flex rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wide",
+      "inline-block whitespace-nowrap rounded-md px-2 py-0.5 text-xs font-semibold lowercase leading-5 first-letter:uppercase",
       statusStyles[status]
     )}
   >

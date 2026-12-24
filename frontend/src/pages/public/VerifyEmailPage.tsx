@@ -107,10 +107,7 @@ export const VerifyEmailPage = () => {
     <Card className="w-full max-w-md">
       <div className="space-y-5">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.25em] text-brand-700">
-            Email Verification
-          </p>
-          <h2 className="mt-3 font-display text-3xl font-bold text-slate-900">
+          <h2 className="font-display text-2xl font-bold text-slate-900">
             {state === "loading"
               ? "Checking your verification link"
               : state === "success"

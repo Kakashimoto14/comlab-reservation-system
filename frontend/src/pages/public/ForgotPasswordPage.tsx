@@ -62,10 +62,7 @@ export const ForgotPasswordPage = () => {
   return (
     <Card className="w-full max-w-md">
       <div className="mb-8">
-        <p className="text-sm font-semibold uppercase tracking-[0.25em] text-brand-700">
-          Password Recovery
-        </p>
-        <h2 className="mt-3 font-display text-3xl font-bold text-slate-900">
+        <h2 className="font-display text-2xl font-bold text-slate-900">
           Reset your account password
         </h2>
         <p className="mt-2 text-sm text-slate-500">

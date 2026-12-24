@@ -21,6 +21,7 @@ import { Modal } from "../../components/ui/Modal";
 import { PageHeader } from "../../components/ui/PageHeader";
 import { Select } from "../../components/ui/Select";
 import { StatCard } from "../../components/ui/StatCard";
+import { reservationStatusLabels } from "../../utils/constants";
 import { StatusBadge } from "../../components/ui/StatusBadge";
 import { Textarea } from "../../components/ui/Textarea";
 import { useAuth } from "../../store/AuthContext";
@@ -297,7 +298,7 @@ export const ReservationManagementPage = () => {
         }
       />
 
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <StatCard
           title="Total Reservations"
           value={reservationTotals.total}
@@ -353,9 +354,9 @@ export const ReservationManagementPage = () => {
               }}
             >
               <option value="">All statuses</option>
-              {["PENDING", "APPROVED", "REJECTED", "CANCELLED", "COMPLETED"].map((status) => (
+              {(["PENDING", "APPROVED", "REJECTED", "CANCELLED", "COMPLETED"] as const).map((status) => (
                 <option key={status} value={status}>
-                  {status}
+                  {reservationStatusLabels[status]}
                 </option>
               ))}
             </Select>
@@ -615,14 +616,14 @@ export const ReservationManagementPage = () => {
         <div className="space-y-4">
           <div className="grid gap-4 md:grid-cols-2">
             <div className="rounded-2xl bg-slate-50 p-4">
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+              <p className="text-xs font-semibold text-slate-400">
                 Reservation
               </p>
               <p className="mt-2 font-semibold text-slate-900">{selectedReservation?.reservationCode}</p>
               <p className="mt-1 text-slate-500">{selectedReservation?.purpose}</p>
             </div>
             <div className="rounded-2xl bg-slate-50 p-4">
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+              <p className="text-xs font-semibold text-slate-400">
                 Student
               </p>
               <p className="mt-2 font-semibold text-slate-900">
@@ -631,14 +632,14 @@ export const ReservationManagementPage = () => {
               <p className="mt-1 text-slate-500">{selectedReservation?.student?.studentNumber}</p>
             </div>
             <div className="rounded-2xl bg-slate-50 p-4">
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+              <p className="text-xs font-semibold text-slate-400">
                 Laboratory
               </p>
               <p className="mt-2 font-semibold text-slate-900">{selectedReservation?.laboratory?.name}</p>
               <p className="mt-1 text-slate-500">{selectedReservation?.laboratory?.roomCode}</p>
             </div>
             <div className="rounded-2xl bg-slate-50 p-4">
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+              <p className="text-xs font-semibold text-slate-400">
                 Reservation Type
               </p>
               <p className="mt-2 font-semibold text-slate-900">
@@ -649,7 +650,7 @@ export const ReservationManagementPage = () => {
               </p>
             </div>
             <div className="rounded-2xl bg-slate-50 p-4">
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+              <p className="text-xs font-semibold text-slate-400">
                 Schedule
               </p>
               <p className="mt-2 font-semibold text-slate-900">

@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 
-import { dashboardApi, reservationApi } from "../../api/services";
+import { reservationApi } from "../../api/services";
 import { Button } from "../../components/ui/Button";
 import { Card } from "../../components/ui/Card";
 import { EmptyState } from "../../components/ui/EmptyState";
@@ -31,20 +31,25 @@ import { Select } from "../../components/ui/Select";
 import { StatCard } from "../../components/ui/StatCard";
 import { StatusBadge } from "../../components/ui/StatusBadge";
 import { downloadCsv } from "../../utils/csv";
+import type { ReservationStatus } from "../../types/api";
+import { reservationStatusLabels } from "../../utils/constants";
 import { formatDate, formatTimeRange, fullName } from "../../utils/format";
 
 ChartJS.register(ArcElement, CategoryScale, LinearScale, BarElement, Tooltip, Legend);
+
+const statusColors: Record<ReservationStatus, string> = {
+  PENDING: "#f59e0b",
+  APPROVED: "#10b981",
+  REJECTED: "#e11d48",
+  CANCELLED: "#94a3b8",
+  COMPLETED: "#1a4be8"
+};
 
 export const ReportsPage = () => {
   const [statusFilter, setStatusFilter] = useState("");
   const [laboratoryFilter, setLaboratoryFilter] = useState("");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
-
-  const { data: dashboardData } = useQuery({
-    queryKey: ["dashboard"],
-    queryFn: dashboardApi.get
-  });
 
   const { data: reservationsData, isLoading } = useQuery({
     queryKey: ["reservations"],
@@ -141,11 +146,13 @@ export const ReportsPage = () => {
   }, [filteredReservations]);
 
   const statusChartData = {
-    labels: reservationsByStatus.map(([status]) => status),
+    labels: reservationsByStatus.map(
+      ([status]) => reservationStatusLabels[status as ReservationStatus]
+    ),
     datasets: [
       {
         data: reservationsByStatus.map(([, count]) => count),
-        backgroundColor: ["#fbbf24", "#34d399", "#f87171", "#cbd5e1", "#14b8a6"]
+        backgroundColor: reservationsByStatus.map(([status]) => statusColors[status as ReservationStatus])
       }
     ]
   };
@@ -156,7 +163,8 @@ export const ReportsPage = () => {
       {
         label: "Reservations",
         data: reservationsByLaboratory.map(([, count]) => count),
-        backgroundColor: "#355692"
+        backgroundColor: "#1a4be8",
+        maxBarThickness: 56
       }
     ]
   };
@@ -192,7 +200,7 @@ export const ReportsPage = () => {
     <div className="space-y-6">
       <PageHeader
         title="Reports"
-        description="Summarize reservation demand, highlight utilization patterns, and export filtered reservation data for panel-ready reporting."
+        description="Summarize reservation demand, highlight utilization patterns, and export filtered reservation data."
         actions={
           <Button variant="secondary" onClick={exportReport}>
             <Download className="mr-2 h-4 w-4" />
@@ -211,9 +219,9 @@ export const ReportsPage = () => {
               onChange={(event) => setStatusFilter(event.target.value)}
             >
               <option value="">All statuses</option>
-              {["PENDING", "APPROVED", "REJECTED", "CANCELLED", "COMPLETED"].map((status) => (
+              {(["PENDING", "APPROVED", "REJECTED", "CANCELLED", "COMPLETED"] as const).map((status) => (
                 <option key={status} value={status}>
-                  {status}
+                  {reservationStatusLabels[status]}
                 </option>
               ))}
             </Select>
@@ -254,7 +262,7 @@ export const ReportsPage = () => {
         </div>
       </Card>
 
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3">
         <StatCard title="Total Reservations" value={summary.total} helper="After filters" icon={LayoutList} />
         <StatCard title="Pending" value={summary.pending} helper="Awaiting staff review" icon={TimerReset} />
         <StatCard title="Approved" value={summary.approved} helper="Ready for laboratory use" icon={CheckCircle2} />
@@ -321,6 +329,10 @@ export const ReportsPage = () => {
                     legend: {
                       display: false
                     }
+                  },
+                  scales: {
+                    x: { grid: { display: false } },
+                    y: { beginAtZero: true, ticks: { precision: 0 } }
                   }
                 }}
               />
@@ -342,11 +354,6 @@ export const ReportsPage = () => {
               Detailed reservation rows for the current report view.
             </p>
           </div>
-          {dashboardData?.recentActivity?.length ? (
-            <p className="text-sm text-slate-500">
-              Recent activity entries loaded: {dashboardData.recentActivity.length}
-            </p>
-          ) : null}
         </div>
 
         {isLoading ? (
@@ -357,7 +364,7 @@ export const ReportsPage = () => {
           </div>
         ) : filteredReservations.length ? (
           <div className="mt-6 overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-200 text-sm">
+            <table className="table-stack min-w-full divide-y divide-slate-200 text-sm">
               <thead>
                 <tr className="text-left text-slate-500">
                   <th className="py-3 pr-4">Code</th>
@@ -370,22 +377,22 @@ export const ReportsPage = () => {
               <tbody className="divide-y divide-slate-100">
                 {filteredReservations.slice(0, 12).map((reservation) => (
                   <tr key={reservation.id}>
-                    <td className="py-4 pr-4 font-semibold text-slate-900">
+                    <td data-label="Code" className="py-4 pr-4 font-semibold text-slate-900">
                       {reservation.reservationCode}
                     </td>
-                    <td className="py-4 pr-4">
+                    <td data-label="Student" className="py-4 pr-4">
                       {fullName(reservation.student?.firstName, reservation.student?.lastName)}
                     </td>
-                    <td className="py-4 pr-4">
+                    <td data-label="Laboratory" className="py-4 pr-4">
                       {reservation.laboratory?.roomCode} | {reservation.laboratory?.name}
                     </td>
-                    <td className="py-4 pr-4">
+                    <td data-label="Schedule" className="py-4 pr-4">
                       <p>{formatDate(reservation.reservationDate)}</p>
                       <p className="mt-1 text-slate-500">
                         {formatTimeRange(reservation.startTime, reservation.endTime)}
                       </p>
                     </td>
-                    <td className="py-4 pr-4">
+                    <td data-label="Status" className="py-4 pr-4">
                       <StatusBadge status={reservation.status} />
                     </td>
                   </tr>

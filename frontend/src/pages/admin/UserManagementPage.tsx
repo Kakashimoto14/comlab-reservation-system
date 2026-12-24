@@ -18,6 +18,7 @@ import { Input } from "../../components/ui/Input";
 import { Modal } from "../../components/ui/Modal";
 import { PageHeader } from "../../components/ui/PageHeader";
 import { Select } from "../../components/ui/Select";
+import { roleLabels } from "../../utils/constants";
 import { StatusBadge } from "../../components/ui/StatusBadge";
 import { applyServerValidationErrors } from "../../utils/formErrors";
 import {
@@ -233,7 +234,7 @@ export const UserManagementPage = () => {
     <div>
       <PageHeader
         title="User Management"
-        description="Create, edit, and deactivate platform users for demonstration-ready access control."
+        description="Create, edit, and deactivate platform users."
         actions={<Button onClick={() => setOpen(true)}>Add User</Button>}
       />
 
@@ -254,7 +255,7 @@ export const UserManagementPage = () => {
                     </div>
                     <StatusBadge status={user.status} />
                   </div>
-                  <p className="mt-3 text-sm text-slate-600">{user.role.replace("_", " ")}</p>
+                  <p className="mt-3 text-sm text-slate-600">{roleLabels[user.role]}</p>
                   <p className="mt-1 text-sm text-slate-500">
                     {user.department ?? "Not specified"}
                   </p>
@@ -272,7 +273,7 @@ export const UserManagementPage = () => {
                       Edit
                     </Button>
                     <Button
-                      variant={user.status === "ACTIVE" ? "danger" : "secondary"}
+                      variant={user.status === "ACTIVE" ? "dangerQuiet" : "secondary"}
                       onClick={() => setStatusTargetUser(user)}
                     >
                       {user.status === "ACTIVE" ? "Deactivate" : "Activate"}
@@ -302,7 +303,7 @@ export const UserManagementPage = () => {
                       </p>
                       <p className="mt-1 text-slate-500">{user.email}</p>
                     </td>
-                    <td className="py-4 pr-4">{user.role.replace("_", " ")}</td>
+                    <td className="py-4 pr-4">{roleLabels[user.role]}</td>
                     <td className="py-4 pr-4">
                       {user.department ?? "Not specified"}
                       {user.studentNumber ? (
@@ -324,7 +325,7 @@ export const UserManagementPage = () => {
                           Edit
                         </Button>
                         <Button
-                          variant={user.status === "ACTIVE" ? "danger" : "secondary"}
+                          variant={user.status === "ACTIVE" ? "dangerQuiet" : "secondary"}
                           onClick={() => setStatusTargetUser(user)}
                         >
                           {user.status === "ACTIVE" ? "Deactivate" : "Activate"}

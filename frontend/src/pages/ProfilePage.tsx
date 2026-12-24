@@ -152,7 +152,7 @@ export const ProfilePage = () => {
 
       <div className="grid gap-6 lg:grid-cols-[0.75fr_1.25fr]">
         <Card>
-          <p className="text-sm uppercase tracking-[0.25em] text-slate-500">Account Summary</p>
+          <p className="text-sm text-slate-500">Account Summary</p>
           <h2 className="mt-3 text-2xl font-semibold text-slate-900">
             {user?.firstName} {user?.lastName}
           </h2>

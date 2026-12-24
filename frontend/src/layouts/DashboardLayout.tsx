@@ -1,10 +1,8 @@
-import { Menu } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 
 import { Sidebar } from "../components/layout/Sidebar";
 import { Topbar } from "../components/layout/Topbar";
-import { Button } from "../components/ui/Button";
 
 export const DashboardLayout = () => {
   const location = useLocation();
@@ -73,7 +71,7 @@ export const DashboardLayout = () => {
   const isAssistantPage = location.pathname.startsWith("/assistant");
 
   return (
-    <div className="grid h-dvh min-h-0 overflow-hidden bg-slate-100 text-slate-900 lg:grid-cols-[280px_1fr]">
+    <div className="grid h-dvh min-h-0 overflow-hidden bg-slate-50 text-slate-900 lg:grid-cols-[248px_minmax(0,1fr)]">
       <div className="hidden min-h-0 lg:block">
         <Sidebar />
       </div>
@@ -97,21 +95,21 @@ export const DashboardLayout = () => {
       ) : null}
 
       <main className="flex min-h-0 min-w-0 flex-col overflow-hidden">
-        <div className="shrink-0 px-4 pt-4 sm:px-6 lg:hidden">
-          <Button ref={menuButtonRef} variant="secondary" onClick={() => setOpen(true)}>
-            <Menu className="mr-2 h-4 w-4" />
-            Menu
-          </Button>
-        </div>
+        <Topbar ref={menuButtonRef} onOpenMenu={() => setOpen(true)} />
         <div
           className={
             isAssistantPage
               ? "flex min-h-0 flex-1 flex-col overflow-hidden px-3 py-3 sm:px-6 sm:py-4 lg:px-8 lg:py-6"
-              : "min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-6 lg:px-8 lg:py-6"
+              : "min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6 lg:px-8 lg:py-8"
           }
         >
-          {!isAssistantPage ? <Topbar /> : null}
-          <Outlet />
+          {isAssistantPage ? (
+            <Outlet />
+          ) : (
+            <div className="mx-auto max-w-7xl">
+              <Outlet />
+            </div>
+          )}
         </div>
       </main>
     </div>

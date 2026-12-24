@@ -18,7 +18,7 @@ export const NotFoundPage = () => {
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-brand-100 text-brand-700">
           <Compass className="h-8 w-8" />
         </div>
-        <p className="mt-6 text-sm font-semibold uppercase tracking-[0.3em] text-brand-500">
+        <p className="mt-6 text-sm font-semibold text-brand-500">
           Page Not Found
         </p>
         <h1 className="mt-3 font-display text-3xl font-semibold text-slate-900">

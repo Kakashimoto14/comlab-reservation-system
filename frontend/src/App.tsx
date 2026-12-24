@@ -1,4 +1,4 @@
-import { Suspense, lazy } from "react";
+import { Suspense, lazy, useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "react-hot-toast";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
@@ -10,6 +10,7 @@ import { AuthLayout } from "./layouts/AuthLayout";
 import { useStartupSplash } from "./hooks/useStartupSplash";
 import { LandingPage } from "./pages/public/LandingPage";
 import { AuthProvider, useAuth } from "./store/AuthContext";
+import { readSessionHint } from "./utils/sessionHint";
 
 const LoginPage = lazy(() =>
   import("./pages/public/LoginPage").then((module) => ({ default: module.LoginPage }))
@@ -126,9 +127,22 @@ const HomeRedirect = () => {
   return <Navigate to={user.role === "STUDENT" ? "/student/dashboard" : "/dashboard"} replace />;
 };
 
+const PUBLIC_PATHS = [
+  "/",
+  "/login",
+  "/register",
+  "/forgot-password",
+  "/reset-password",
+  "/verify-email"
+];
+
+const canSkipSplash = () =>
+  PUBLIC_PATHS.includes(window.location.pathname) && !readSessionHint();
+
 const AppShell = () => {
   const { initialized } = useAuth();
-  const { showSplash } = useStartupSplash(initialized);
+  const [skipSplash] = useState(canSkipSplash);
+  const { showSplash } = useStartupSplash(initialized, skipSplash);
 
   return (
     <>

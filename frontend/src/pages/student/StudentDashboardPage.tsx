@@ -4,7 +4,6 @@ import {
   Bot,
   Building2,
   CalendarCheck2,
-  CalendarPlus,
   CheckCircle2,
   Clock3,
 } from "lucide-react";
@@ -15,6 +14,7 @@ import { Button } from "../../components/ui/Button";
 import { Card } from "../../components/ui/Card";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { PageHeader } from "../../components/ui/PageHeader";
+import { StatCard } from "../../components/ui/StatCard";
 import { StatusBadge } from "../../components/ui/StatusBadge";
 import { formatDate, formatTimeRange } from "../../utils/format";
 
@@ -26,11 +26,11 @@ const reservationSteps = [
 ];
 
 const statusExplanations = [
-  { status: "Pending", description: "Waiting for approval" },
-  { status: "Approved", description: "Accepted by laboratory staff" },
-  { status: "Cancelled", description: "Reservation cancelled" },
-  { status: "Completed", description: "Session finished" }
-];
+  { status: "PENDING", description: "Waiting for approval" },
+  { status: "APPROVED", description: "Accepted by laboratory staff" },
+  { status: "CANCELLED", description: "Reservation cancelled" },
+  { status: "COMPLETED", description: "Session finished" }
+] as const;
 
 const assistantPrompts = [
   "How do I reserve a laboratory?",
@@ -46,30 +46,40 @@ export const StudentDashboardPage = () => {
   });
 
   if (isLoading) {
-    return <div>Loading dashboard...</div>;
+    return (
+      <div className="space-y-6" role="status" aria-label="Loading dashboard">
+        <div className="h-16 max-w-md animate-pulse rounded-xl bg-slate-200/70" />
+        <div className="h-52 animate-pulse rounded-xl bg-slate-200/70" />
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+          {[1, 2, 3, 4].map((item) => (
+            <div key={item} className="h-32 animate-pulse rounded-xl bg-slate-200/70" />
+          ))}
+        </div>
+      </div>
+    );
   }
 
   const reservationStats = [
     {
-      title: "Pending Reservations",
+      title: "Pending",
       value: data?.totals.pending ?? 0,
       helper: "Waiting for approval.",
       icon: Clock3
     },
     {
-      title: "Approved Reservations",
+      title: "Approved",
       value: data?.totals.approved ?? 0,
       helper: "Ready to use.",
       icon: CalendarCheck2
     },
     {
-      title: "Completed Reservations",
+      title: "Completed",
       value: data?.totals.completed ?? 0,
       helper: "Finished sessions.",
       icon: CheckCircle2
     },
     {
-      title: "Available Laboratories",
+      title: "Open laboratories",
       value: data?.totals.availableLaboratories ?? 0,
       helper: "Open for reservations.",
       icon: Building2
@@ -80,77 +90,50 @@ export const StudentDashboardPage = () => {
     <div>
       <PageHeader
         title="Student Dashboard"
-        description="Reserve a computer laboratory, check your request status, and follow your latest reservation updates."
+        description="Book a computer laboratory and follow the status of your requests."
       />
 
-      <Card className="mb-6 overflow-hidden border-brand-200 bg-gradient-to-br from-white via-white to-brand-50">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
-          <div className="max-w-3xl">
-            <div className="flex items-center gap-3">
-              <div className="rounded-2xl bg-brand-700/10 p-3 text-brand-700">
-                <CalendarPlus className="h-5 w-5" />
-              </div>
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-600">
-                  Student reservations
-                </p>
-                <h2 className="mt-1 text-2xl font-semibold text-slate-900">
-                  Reserve a computer laboratory with ease
-                </h2>
-              </div>
-            </div>
-            <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-600">
-              Choose an available laboratory schedule, submit your request, and track your
-              reservation status.
+      <section className="mb-6 rounded-xl bg-ink-900 p-5 text-white sm:p-7">
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+          <div className="max-w-2xl">
+            <h2 className="text-2xl font-bold leading-tight">Reserve a computer laboratory</h2>
+            <p className="mt-2 text-sm leading-6 text-slate-300">
+              Pick an open schedule, choose one PC or the whole room, and send your request.
             </p>
           </div>
-
-          <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row lg:pt-2">
-            <Link to="/student/laboratories" className="sm:w-40">
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <Link to="/student/laboratories">
               <Button fullWidth>
                 Reserve Now
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             </Link>
-            <Link to="/student/reservations" className="sm:w-40">
-              <Button variant="outline" fullWidth>
+            <Link to="/student/reservations">
+              <Button
+                fullWidth
+                variant="outline"
+                className="!border-white/25 !bg-transparent !text-white hover:!bg-white/10"
+              >
                 My Reservations
               </Button>
             </Link>
           </div>
         </div>
 
-        <ol className="mt-6 grid gap-3 border-t border-brand-100 pt-5 sm:grid-cols-2 xl:grid-cols-4">
+        <ol className="mt-6 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-white/15 pt-5 xl:grid-cols-4">
           {reservationSteps.map((step, index) => (
-            <li key={step} className="flex items-center gap-3 text-sm text-slate-600">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-xs font-semibold text-brand-700 ring-1 ring-brand-200">
-                {index + 1}
-              </span>
-              <span className="font-medium">{step}</span>
+            <li key={step} className="flex items-baseline gap-2.5 text-sm text-slate-200">
+              <span className="font-display font-bold tabular-nums text-[#22c7f2]">{index + 1}</span>
+              <span>{step}</span>
             </li>
           ))}
         </ol>
-      </Card>
+      </section>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {reservationStats.map((stat) => {
-          const Icon = stat.icon;
-
-          return (
-            <Card key={stat.title} className="!p-4">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="text-sm font-medium text-slate-500">{stat.title}</p>
-                  <h3 className="mt-2 text-2xl font-bold text-slate-900">{stat.value}</h3>
-                  <p className="mt-1 text-sm text-slate-500">{stat.helper}</p>
-                </div>
-                <div className="rounded-2xl bg-brand-700/10 p-2.5 text-brand-700">
-                  <Icon className="h-5 w-5" />
-                </div>
-              </div>
-            </Card>
-          );
-        })}
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+        {reservationStats.map((stat) => (
+          <StatCard key={stat.title} {...stat} />
+        ))}
       </div>
 
       <div className="mt-6 grid gap-6 xl:grid-cols-[1fr_20rem]">
@@ -208,7 +191,7 @@ export const StudentDashboardPage = () => {
                 key={item.status}
                 className="flex items-start justify-between gap-4 py-3 first:pt-0 last:pb-0"
               >
-                <p className="text-sm font-semibold text-slate-900">{item.status}</p>
+                <StatusBadge status={item.status} />
                 <p className="text-right text-sm text-slate-500">{item.description}</p>
               </div>
             ))}
@@ -219,23 +202,23 @@ export const StudentDashboardPage = () => {
       <Card className="mt-6 !p-5">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-center gap-3">
-            <div className="rounded-2xl bg-brand-700/10 p-3 text-brand-700">
-              <Bot className="h-5 w-5" />
-            </div>
+            <Bot className="h-6 w-6 shrink-0 text-brand-600" />
             <div>
               <h2 className="text-lg font-semibold text-slate-900">ComPort Assistant</h2>
-              <p className="mt-1 text-sm text-slate-500">Quick questions for reservation help.</p>
+              <p className="mt-1 text-sm text-slate-500">Pick a question, or ask your own.</p>
             </div>
           </div>
           <div className="flex flex-col gap-3 lg:items-end">
             <div className="flex flex-wrap gap-2">
               {assistantPrompts.map((prompt) => (
-                <span
+                <Link
                   key={prompt}
-                  className="rounded-full border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-600"
+                  to="/assistant"
+                  state={{ draft: prompt }}
+                  className="inline-flex min-h-11 items-center rounded-xl border border-slate-300 px-3 text-sm font-medium text-slate-700 transition-colors hover:border-brand-500 hover:text-brand-700"
                 >
                   {prompt}
-                </span>
+                </Link>
               ))}
             </div>
             <Link to="/assistant">

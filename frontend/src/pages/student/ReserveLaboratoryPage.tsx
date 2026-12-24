@@ -1,3 +1,4 @@
+import clsx from "clsx";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
@@ -13,9 +14,10 @@ import { Button } from "../../components/ui/Button";
 import { Card } from "../../components/ui/Card";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { FormField } from "../../components/ui/FormField";
+import { LaboratoryImage } from "../../components/ui/LaboratoryImage";
 import { PageHeader } from "../../components/ui/PageHeader";
+import { SeatMap, type Seat } from "../../components/ui/SeatMap";
 import { Select } from "../../components/ui/Select";
-import { StatusBadge } from "../../components/ui/StatusBadge";
 import { Textarea } from "../../components/ui/Textarea";
 import { WeeklyScheduleGrid } from "../../components/ui/WeeklyScheduleGrid";
 import { formatClockTime, formatDate, formatTimeRange } from "../../utils/format";
@@ -23,7 +25,6 @@ import {
   buildFreeWindows,
   buildTimeOptions,
   groupReservationsByScheduleId,
-  mergeTimeWindows,
   toMinutes
 } from "../../utils/schedule";
 
@@ -117,21 +118,6 @@ export const ReserveLaboratoryPage = () => {
     [scheduleReservations]
   );
 
-  const occupiedWindows = useMemo(() => {
-    if (!selectedSchedule) {
-      return [];
-    }
-
-    return mergeTimeWindows(
-      (reservationType === "LAB" ? scheduleReservations : wholeLabReservations).map(
-        (reservation) => ({
-          startTime: reservation.startTime,
-          endTime: reservation.endTime
-        })
-      )
-    );
-  }, [reservationType, scheduleReservations, selectedSchedule, wholeLabReservations]);
-
   const freeWindows = useMemo(
     () =>
       selectedSchedule
@@ -169,35 +155,45 @@ export const ReserveLaboratoryPage = () => {
     );
   }, [freeWindows, startTime]);
 
-  const availablePcs = useMemo(() => {
-    if (!selectedSchedule || reservationType !== "PC") {
+  const pcId = watch("pcId");
+
+  const seats = useMemo<Seat[]>(() => {
+    if (!selectedSchedule || reservationType !== "PC" || !startTime || !endTime) {
       return [];
     }
 
-    return (data?.pcs ?? []).filter((pc) => {
+    return (data?.pcs ?? []).map((pc) => {
       if (pc.status !== "AVAILABLE") {
-        return false;
+        return {
+          id: pc.id,
+          label: pc.pcNumber,
+          state: "offline",
+          note: pc.status === "MAINTENANCE" ? "Under maintenance" : "In use"
+        };
       }
 
-      if (!startTime || !endTime) {
-        return true;
-      }
+      const blockingReservation = scheduleReservations.find(
+        (reservation) =>
+          overlaps(reservation.startTime, reservation.endTime, startTime, endTime) &&
+          (reservation.reservationType === "LAB" || reservation.pcId === pc.id)
+      );
 
-      const hasBlockingReservation = scheduleReservations.some((reservation) => {
-        if (!overlaps(reservation.startTime, reservation.endTime, startTime, endTime)) {
-          return false;
-        }
-
-        if (reservation.reservationType === "LAB") {
-          return true;
-        }
-
-        return reservation.pcId === pc.id;
-      });
-
-      return !hasBlockingReservation;
+      return blockingReservation
+        ? {
+            id: pc.id,
+            label: pc.pcNumber,
+            state: "taken",
+            note: `Taken ${formatTimeRange(
+              blockingReservation.startTime,
+              blockingReservation.endTime
+            )}`
+          }
+        : { id: pc.id, label: pc.pcNumber, state: "free" };
     });
   }, [data?.pcs, endTime, reservationType, scheduleReservations, selectedSchedule, startTime]);
+
+  const freeSeatCount = seats.filter((seat) => seat.state === "free").length;
+  const selectedSeat = seats.find((seat) => String(seat.id) === pcId);
 
   useEffect(() => {
     if (
@@ -214,6 +210,19 @@ export const ReserveLaboratoryPage = () => {
     setValue("endTime", "");
     setValue("pcId", "");
   }, [reservationType, selectedScheduleId, setValue]);
+
+  useEffect(() => {
+    if (endTime && !endTimeOptions.includes(endTime)) {
+      setValue("endTime", "");
+    }
+  }, [endTime, endTimeOptions, setValue]);
+
+  useEffect(() => {
+    // A new time range can put the chosen PC out of reach.
+    if (pcId && selectedSeat?.state !== "free") {
+      setValue("pcId", "");
+    }
+  }, [pcId, selectedSeat?.state, setValue]);
 
   const createReservationMutation = useMutation({
     mutationFn: (values: ReservationFormValues) =>
@@ -261,8 +270,7 @@ export const ReserveLaboratoryPage = () => {
           title="Reserve Laboratory"
           description="Loading schedule availability and reservation windows..."
         />
-        <div className="grid gap-6 xl:grid-cols-[0.7fr_1fr_0.9fr]">
-          <Card className="h-72 animate-pulse bg-slate-100" />
+        <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
           <Card className="h-96 animate-pulse bg-slate-100" />
           <Card className="h-96 animate-pulse bg-slate-100" />
         </div>
@@ -279,273 +287,233 @@ export const ReserveLaboratoryPage = () => {
     );
   }
 
+  const isSubmittingRequest = isSubmitting || createReservationMutation.isPending;
+  const missingStep = !selectedSchedule
+    ? "Choose a schedule to continue."
+    : !startTime || !endTime
+      ? "Choose a start and end time to continue."
+      : reservationType === "PC" && !selectedSeat
+        ? "Choose a PC to continue."
+        : null;
+
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Reserve Laboratory"
-        description="Choose a date, select a schedule, and reserve either the whole laboratory or a specific PC."
+        title={`Reserve ${data.roomCode}`}
+        description={`${data.name}, ${data.building}. Book one PC or the whole room.`}
       />
 
-      <div className="grid gap-6 xl:grid-cols-[0.7fr_1fr_0.9fr]">
-        <Card className="space-y-4">
+      <form
+        className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]"
+        onSubmit={handleSubmit(onSubmit)}
+      >
+        <Card className="space-y-8">
+          <fieldset>
+            <legend className="text-base font-semibold text-slate-900">
+              What do you need?
+            </legend>
+            <div className="mt-3 grid grid-cols-2 gap-3">
+              {(
+                [
+                  { value: "LAB", label: "Whole laboratory", helper: `${data.capacity} seats` },
+                  { value: "PC", label: "One PC", helper: `${data.pcs.length} in the room` }
+                ] as const
+              ).map((option) => (
+                <label
+                  key={option.value}
+                  className="cursor-pointer rounded-xl border border-slate-300 p-4 transition-colors hover:border-brand-500 has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand-500"
+                >
+                  <input
+                    type="radio"
+                    value={option.value}
+                    className="sr-only"
+                    {...register("reservationType")}
+                  />
+                  <span className="block text-sm font-semibold text-slate-900">{option.label}</span>
+                  <span className="mt-1 block text-sm text-slate-500">{option.helper}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
           <div>
-            <h3 className="text-lg font-semibold text-slate-900">Selected Laboratory</h3>
-            <p className="mt-4 text-xl font-semibold text-brand-700">{data.name}</p>
-            <p className="mt-2 text-sm text-slate-500">
-              {data.roomCode} | {data.building}
-            </p>
-          </div>
-
-          {data.imageUrl ? (
-            <img src={data.imageUrl} alt={data.name} className="h-44 w-full rounded-2xl object-cover" />
-          ) : null}
-
-          <p className="text-sm leading-7 text-slate-500">{data.description}</p>
-          <div className="flex flex-wrap gap-2">
-            <StatusBadge status={data.status} />
-            <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
-              {data.pcs.length} PCs
-            </span>
-          </div>
-        </Card>
-
-        <Card>
-          <form className="space-y-5" onSubmit={handleSubmit(onSubmit)}>
-            <div className="grid gap-5 md:grid-cols-2">
-              <FormField label="Reservation Type" error={errors.reservationType?.message}>
-                <Select {...register("reservationType")}>
-                  <option value="LAB">Whole Laboratory</option>
-                  <option value="PC">Specific PC</option>
-                </Select>
-              </FormField>
-              <FormField label="Schedule Block" error={errors.selectedScheduleId?.message}>
-                <Select {...register("selectedScheduleId")}>
-                  <option value="">Select a schedule</option>
-                  {availableSchedules.map((schedule) => (
-                    <option key={schedule.id} value={schedule.id}>
-                      {formatDate(schedule.date)} | {formatTimeRange(schedule.startTime, schedule.endTime)}
-                    </option>
-                  ))}
-                </Select>
-              </FormField>
+            <div className="flex min-h-11 flex-wrap items-center justify-between gap-3">
+              <h2 className="text-base font-semibold text-slate-900">Schedule</h2>
+              {selectedDate ? (
+                <Button type="button" variant="outline" onClick={() => setSelectedDate(null)}>
+                  Show all dates
+                </Button>
+              ) : null}
             </div>
+            {availableSchedules.length ? (
+              <div className="mt-2 grid max-h-80 gap-3 overflow-y-auto sm:grid-cols-2 lg:grid-cols-3">
+                {availableSchedules.map((schedule) => {
+                  const entries = reservationsByScheduleId.get(schedule.id) ?? [];
+                  const openWindows = buildFreeWindows(
+                    schedule,
+                    reservationType === "LAB"
+                      ? entries
+                      : entries.filter((reservation) => reservation.reservationType === "LAB")
+                  );
+                  const isSelected = selectedSchedule?.id === schedule.id;
 
-            <FormField label="Reservation Purpose" error={errors.purpose?.message}>
-              <Textarea
-                placeholder="Example: Database laboratory activity for BSIT 2A students."
-                {...register("purpose")}
-              />
-            </FormField>
-
-            <div className="grid gap-5 md:grid-cols-3">
-              <FormField label="Start Time" error={errors.startTime?.message}>
-                <Select {...register("startTime")} disabled={!selectedSchedule}>
-                  <option value="">Select start time</option>
-                  {startTimeOptions.map((time) => (
-                    <option key={time} value={time}>
-                      {formatClockTime(time)}
-                    </option>
-                  ))}
-                </Select>
-              </FormField>
-              <FormField label="End Time" error={errors.endTime?.message}>
-                <Select {...register("endTime")} disabled={!startTime}>
-                  <option value="">Select end time</option>
-                  {endTimeOptions.map((time) => (
-                    <option key={time} value={time}>
-                      {formatClockTime(time)}
-                    </option>
-                  ))}
-                </Select>
-              </FormField>
-              <FormField
-                label="Specific PC"
-                error={reservationType === "PC" ? errors.pcId?.message : undefined}
-              >
-                <Select {...register("pcId")} disabled={reservationType !== "PC" || !selectedSchedule}>
-                  <option value="">Select a PC</option>
-                  {availablePcs.map((pc) => (
-                    <option key={pc.id} value={pc.id}>
-                      {pc.pcNumber}
-                    </option>
-                  ))}
-                </Select>
-              </FormField>
-            </div>
-
-            {selectedSchedule ? (
-              <div className="space-y-3 rounded-2xl bg-brand-50 p-4 text-sm text-brand-800">
-                <p>
-                  You selected {formatDate(selectedSchedule.date)} with published availability from{" "}
-                  {formatTimeRange(selectedSchedule.startTime, selectedSchedule.endTime)}.
-                </p>
-                {occupiedWindows.length ? (
-                  <div className="rounded-2xl bg-white/80 p-3 text-slate-700">
-                    <p className="font-medium text-slate-900">
-                      {reservationType === "LAB" ? "Occupied windows" : "Whole-lab blocking windows"}
-                    </p>
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      {occupiedWindows.map((window) => (
-                        <span
-                          key={`${window.startTime}-${window.endTime}`}
-                          className="rounded-full bg-rose-100 px-3 py-1 text-xs font-semibold text-rose-700"
-                        >
-                          {formatTimeRange(window.startTime, window.endTime)}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                ) : null}
-                {freeWindows.length ? (
-                  <div className="rounded-2xl bg-white/80 p-3 text-slate-700">
-                    <p className="font-medium text-slate-900">Open booking windows</p>
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      {freeWindows.map((window) => (
-                        <span
-                          key={`${window.startTime}-${window.endTime}`}
-                          className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700"
-                        >
-                          {formatTimeRange(window.startTime, window.endTime)}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                ) : (
-                  <div className="rounded-2xl bg-amber-50 p-3 text-amber-800">
-                    This schedule block has no remaining availability for the selected reservation type.
-                  </div>
-                )}
-                {reservationType === "PC" && startTime && endTime ? (
-                  <div className="rounded-2xl bg-white/80 p-3 text-slate-700">
-                    <p className="font-medium text-slate-900">Available PCs</p>
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      {availablePcs.length ? (
-                        availablePcs.map((pc) => (
-                          <span
-                            key={pc.id}
-                            className="rounded-full bg-sky-100 px-3 py-1 text-xs font-semibold text-sky-700"
-                          >
-                            {pc.pcNumber}
-                          </span>
-                        ))
-                      ) : (
-                        <span className="text-sm text-rose-700">
-                          No PCs are available for the selected time.
-                        </span>
+                  return (
+                    <button
+                      key={schedule.id}
+                      type="button"
+                      aria-pressed={isSelected}
+                      disabled={openWindows.length === 0}
+                      className={clsx(
+                        "rounded-xl border p-4 text-left text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-500 disabled:cursor-not-allowed disabled:bg-slate-50",
+                        isSelected
+                          ? "border-brand-600 bg-brand-50"
+                          : "border-slate-300 enabled:hover:border-brand-500"
                       )}
-                    </div>
-                  </div>
-                ) : null}
+                      onClick={() =>
+                        setValue("selectedScheduleId", String(schedule.id), {
+                          shouldValidate: true
+                        })
+                      }
+                    >
+                      <span className="block font-semibold text-slate-900">
+                        {formatDate(schedule.date)}
+                      </span>
+                      <span className="mt-2 block text-slate-500">
+                        {openWindows.length ? "Open" : "Fully booked"}
+                      </span>
+                      {openWindows.map((window) => (
+                        <span key={window.startTime} className="block text-slate-700">
+                          {formatTimeRange(window.startTime, window.endTime)}
+                        </span>
+                      ))}
+                    </button>
+                  );
+                })}
               </div>
             ) : (
-              <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-4 text-sm text-slate-500">
-                Pick a date from the weekly timetable or select a schedule block to begin.
-              </div>
+              <EmptyState
+                title={
+                  allAvailableSchedules.length
+                    ? "No schedules match this date"
+                    : "No available schedules"
+                }
+                description={
+                  allAvailableSchedules.length
+                    ? "Pick another day from the timetable below, or show all dates."
+                    : "Please check again later or ask laboratory staff for assistance."
+                }
+              />
             )}
-
-            <Button
-              type="submit"
-              disabled={
-                isSubmitting ||
-                createReservationMutation.isPending ||
-                !selectedSchedule ||
-                freeWindows.length === 0 ||
-                (reservationType === "PC" && (!startTime || !endTime || availablePcs.length === 0))
-              }
-            >
-              {isSubmitting || createReservationMutation.isPending
-                ? "Submitting..."
-                : "Submit Reservation Request"}
-            </Button>
-          </form>
-        </Card>
-
-        <Card className="space-y-4">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <h3 className="text-lg font-semibold text-slate-900">Date Availability</h3>
-              <p className="mt-2 text-sm text-slate-500">
-                {selectedDate
-                  ? `Showing schedule blocks for ${formatDate(selectedDate.toISOString())}.`
-                  : "Choose a day from the timetable below to filter available schedule blocks."}
+            {errors.selectedScheduleId ? (
+              <p className="mt-2 text-xs text-danger" role="alert">
+                {errors.selectedScheduleId.message}
               </p>
-            </div>
-            {selectedDate ? (
-              <Button variant="secondary" onClick={() => setSelectedDate(null)}>
-                Clear
-              </Button>
             ) : null}
           </div>
 
-          {availableSchedules.length ? (
-            <div className="space-y-3">
-              {availableSchedules.map((schedule) => {
-                const scheduleEntries = reservationsByScheduleId.get(schedule.id) ?? [];
-                const labFreeWindows = buildFreeWindows(schedule, scheduleEntries);
-                const pcFreeWindows = buildFreeWindows(
-                  schedule,
-                  scheduleEntries.filter((reservation) => reservation.reservationType === "LAB")
-                );
+          <div className="grid grid-cols-2 gap-4">
+            <FormField label="Start time" error={errors.startTime?.message}>
+              <Select {...register("startTime")} disabled={!selectedSchedule}>
+                <option value="">Select</option>
+                {startTimeOptions.map((time) => (
+                  <option key={time} value={time}>
+                    {formatClockTime(time)}
+                  </option>
+                ))}
+              </Select>
+            </FormField>
+            <FormField label="End time" error={errors.endTime?.message}>
+              <Select {...register("endTime")} disabled={!startTime}>
+                <option value="">Select</option>
+                {endTimeOptions.map((time) => (
+                  <option key={time} value={time}>
+                    {formatClockTime(time)}
+                  </option>
+                ))}
+              </Select>
+            </FormField>
+          </div>
 
-                return (
-                  <button
-                    key={schedule.id}
-                    type="button"
-                    className={`block w-full rounded-2xl border p-4 text-left transition ${
-                      selectedSchedule?.id === schedule.id
-                        ? "border-brand-300 bg-brand-50"
-                        : "border-slate-200 hover:border-brand-300 hover:bg-brand-50"
-                    }`}
-                    onClick={() => setValue("selectedScheduleId", String(schedule.id))}
-                    disabled={
-                      reservationType === "LAB"
-                        ? labFreeWindows.length === 0
-                        : pcFreeWindows.length === 0
-                    }
-                  >
-                    <div className="flex items-center justify-between gap-3">
-                      <p className="font-medium text-slate-900">{formatDate(schedule.date)}</p>
-                      <StatusBadge status={schedule.status} />
-                    </div>
-                    <p className="mt-2 text-sm text-slate-500">
-                      {formatTimeRange(schedule.startTime, schedule.endTime)}
-                    </p>
-                    <p className="mt-2 text-xs text-slate-600">
-                      Whole lab:{" "}
-                      {labFreeWindows.length
-                        ? labFreeWindows
-                            .map((window) => formatTimeRange(window.startTime, window.endTime))
-                            .join(" | ")
-                        : "Fully booked"}
-                    </p>
-                    <p className="mt-1 text-xs text-slate-600">
-                      PC booking:{" "}
-                      {pcFreeWindows.length
-                        ? pcFreeWindows
-                            .map((window) => formatTimeRange(window.startTime, window.endTime))
-                            .join(" | ")
-                        : "Blocked by whole-lab reservations"}
-                    </p>
-                  </button>
-                );
-              })}
+          {reservationType === "PC" ? (
+            <div>
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h2 className="text-base font-semibold text-slate-900">PC</h2>
+                {seats.length ? (
+                  <p className="text-sm text-slate-500" aria-live="polite">
+                    {freeSeatCount
+                      ? `${freeSeatCount} of ${seats.length} free at this time`
+                      : "No PC is free at this time. Try another time range."}
+                  </p>
+                ) : null}
+              </div>
+              {seats.length ? (
+                <div className="mt-3 max-w-xl">
+                  <SeatMap
+                    label="PCs in this laboratory"
+                    seats={seats}
+                    selectedId={selectedSeat?.id}
+                    onSelect={(seat) => setValue("pcId", String(seat.id))}
+                  />
+                </div>
+              ) : (
+                <p className="mt-2 text-sm text-slate-500">
+                  Choose a schedule and time first to see which PCs are free.
+                </p>
+              )}
             </div>
-          ) : (
-            <EmptyState
-              title={
-                allAvailableSchedules.length
-                  ? "No schedules match this date"
-                  : "No available schedules"
-              }
-              description={
-                allAvailableSchedules.length
-                  ? "Pick another day from the timetable or wait for laboratory staff to publish additional schedule blocks."
-                  : "Please check again later or ask laboratory staff for assistance."
-              }
+          ) : null}
+
+          <FormField label="Purpose" error={errors.purpose?.message}>
+            <Textarea
+              placeholder="Example: Database laboratory activity for BSIT 2A students."
+              {...register("purpose")}
             />
-          )}
+          </FormField>
         </Card>
-      </div>
+
+        <Card className="overflow-hidden !p-0 xl:sticky xl:top-0">
+          <LaboratoryImage
+            src={data.imageUrl}
+            roomCode={data.roomCode}
+            className="hidden h-32 xl:block"
+          />
+          <div className="p-5">
+            <h2 className="text-base font-semibold text-slate-900">Your request</h2>
+            <dl className="mt-4 space-y-3 text-sm">
+              {[
+                ["Laboratory", data.name],
+                [
+                  "Booking",
+                  reservationType === "LAB"
+                    ? "Whole laboratory"
+                    : (selectedSeat?.label ?? "No PC chosen")
+                ],
+                ["Date", selectedSchedule ? formatDate(selectedSchedule.date) : "Not chosen"],
+                [
+                  "Time",
+                  startTime && endTime ? formatTimeRange(startTime, endTime) : "Not chosen"
+                ]
+              ].map(([term, detail]) => (
+                <div key={term} className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-3">
+                  <dt className="text-slate-500">{term}</dt>
+                  <dd className="font-medium text-slate-900">{detail}</dd>
+                </div>
+              ))}
+            </dl>
+            <Button
+              type="submit"
+              fullWidth
+              className="mt-5"
+              disabled={isSubmittingRequest || Boolean(missingStep)}
+            >
+              {isSubmittingRequest ? "Sending..." : "Send request"}
+            </Button>
+            <p className="mt-3 text-sm leading-5 text-slate-500">
+              {missingStep ?? "Laboratory staff will review it before the booking is final."}
+            </p>
+          </div>
+        </Card>
+      </form>
 
       <WeeklyScheduleGrid
         schedules={data.schedules ?? []}

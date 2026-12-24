@@ -18,15 +18,16 @@ import {
   ClipboardList,
   Clock3
 } from "lucide-react";
+import { useMemo } from "react";
 import { Line } from "react-chartjs-2";
 import { Link } from "react-router-dom";
 
-import { dashboardApi } from "../../api/services";
+import { dashboardApi, reservationApi } from "../../api/services";
 import { Card } from "../../components/ui/Card";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { PageHeader } from "../../components/ui/PageHeader";
 import { StatCard } from "../../components/ui/StatCard";
-import { formatDateTime } from "../../utils/format";
+import { formatDate, formatDateTime, formatTimeRange, fullName } from "../../utils/format";
 
 ChartJS.register(
   CategoryScale,
@@ -35,8 +36,30 @@ ChartJS.register(
   PointElement,
   LineElement,
   Tooltip,
-  Legend
+  Legend,
+  Filler
 );
+
+const DAY_MS = 86_400_000;
+const WAITING_LIMIT = 5;
+
+/** The API returns only days that had requests. Fill in the quiet ones. */
+const fillTrend = (trends: Array<{ date: string; count: number }>) => {
+  const counts = new Map(trends.map((item) => [item.date, item.count]));
+
+  return Array.from({ length: 7 }, (_, index) => {
+    const day = new Date(Date.now() - (6 - index) * DAY_MS);
+
+    return {
+      label: new Intl.DateTimeFormat("en-US", {
+        month: "short",
+        day: "numeric",
+        timeZone: "UTC"
+      }).format(day),
+      count: counts.get(day.toISOString().slice(0, 10)) ?? 0
+    };
+  });
+};
 
 export const StaffDashboardPage = () => {
   const { data, isLoading } = useQuery({
@@ -45,17 +68,36 @@ export const StaffDashboardPage = () => {
   });
 
   const recentActivity = data?.recentActivity ?? [];
-  const hasTrendData = Boolean(data?.trends?.length);
+  const { data: reservations } = useQuery({
+    queryKey: ["reservations"],
+    queryFn: reservationApi.list
+  });
+  const waiting = useMemo(
+    () =>
+      (reservations ?? [])
+        .filter((reservation) => reservation.status === "PENDING")
+        .sort((left, right) =>
+          `${left.reservationDate}${left.startTime}`.localeCompare(
+            `${right.reservationDate}${right.startTime}`
+          )
+        ),
+    [reservations]
+  );
+  const trend = useMemo(() => fillTrend(data?.trends ?? []), [data?.trends]);
+  const hasTrendData = trend.some((item) => item.count > 0);
 
   const chartData = {
-    labels: data?.trends?.map((item) => item.date) ?? [],
+    labels: trend.map((item) => item.label),
     datasets: [
       {
-        label: "Reservations",
-        data: data?.trends?.map((item) => item.count) ?? [],
-        borderColor: "#355692",
-        backgroundColor: "rgba(53, 86, 146, 0.12)",
-        tension: 0.35,
+        label: "Requests",
+        data: trend.map((item) => item.count),
+        borderColor: "#1a4be8",
+        backgroundColor: "rgba(26, 75, 232, 0.08)",
+        borderWidth: 2,
+        pointRadius: 3,
+        pointBackgroundColor: "#1a4be8",
+        tension: 0,
         fill: true
       }
     ]
@@ -69,7 +111,7 @@ export const StaffDashboardPage = () => {
           description="Monitor overall reservation performance, pending requests, and recent system activity."
         />
 
-        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
           {["Total Reservations", "Pending Requests", "Approved Requests", "Laboratories"].map(
             (title) => (
               <Card key={title} className="min-h-36">
@@ -126,7 +168,7 @@ export const StaffDashboardPage = () => {
         description="Monitor overall reservation performance, pending requests, and recent system activity."
       />
 
-      <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <StatCard
           title="Total Reservations"
           value={data?.totals.reservations ?? 0}
@@ -153,59 +195,98 @@ export const StaffDashboardPage = () => {
         />
       </div>
 
-      <div className="grid items-stretch gap-6 xl:grid-cols-[minmax(0,1.15fr)_minmax(22rem,0.85fr)]">
-        <Card className="flex min-h-[28rem] flex-col">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div>
-              <h2 className="text-lg font-semibold text-slate-900">Reservation Trend</h2>
-              <p className="mt-1 text-sm text-slate-500">
-                Reservation activity over the most recent seven-day window.
-              </p>
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.25fr)_minmax(20rem,0.75fr)]">
+        <div className="space-y-6">
+          <Card>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-semibold text-slate-900">Waiting for review</h2>
+                <p className="mt-1 text-sm text-slate-500">Earliest sessions first.</p>
+              </div>
+              <Link
+                to="/management/reservations"
+                className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-brand-700 hover:text-brand-800"
+              >
+                Open reservations
+                <ArrowRight className="h-4 w-4" />
+              </Link>
             </div>
-            <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-500">
-              7 days
-            </span>
-          </div>
-          <div className="mt-6 h-80 flex-1">
-            {hasTrendData ? (
-              <Line
-                data={chartData}
-                options={{
-                  maintainAspectRatio: false,
-                  plugins: {
-                    legend: {
-                      display: false
-                    }
-                  }
-                }}
-              />
-            ) : (
-              <EmptyState
-                title="No trend data yet"
-                description="Reservation charts will appear once users begin creating requests."
-              />
-            )}
-          </div>
-        </Card>
 
-        <Card className="flex min-h-[28rem] flex-col">
+            {waiting.length ? (
+              <ul className="mt-4 divide-y divide-slate-100 border-t border-slate-100">
+                {waiting.slice(0, WAITING_LIMIT).map((reservation) => (
+                  <li
+                    key={reservation.id}
+                    className="grid gap-1 py-4 sm:grid-cols-[8.5rem_minmax(0,1fr)] sm:gap-4"
+                  >
+                    <div className="text-sm">
+                      <p className="font-semibold text-slate-900">
+                        {formatDate(reservation.reservationDate)}
+                      </p>
+                      <p className="text-slate-500">
+                        {formatTimeRange(reservation.startTime, reservation.endTime)}
+                      </p>
+                    </div>
+                    <div className="min-w-0 text-sm">
+                      <p className="font-semibold text-slate-900">
+                        {reservation.laboratory?.roomCode},{" "}
+                        {reservation.pc?.pcNumber ?? "whole laboratory"}
+                      </p>
+                      <p className="text-slate-500">
+                        {fullName(reservation.student?.firstName, reservation.student?.lastName)}:{" "}
+                        {reservation.purpose}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-4 rounded-xl border border-dashed border-slate-300 px-4 py-6 text-center text-sm text-slate-500">
+                Nothing is waiting for review.
+              </p>
+            )}
+          </Card>
+
+          <Card className="flex flex-col">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <h2 className="text-lg font-semibold text-slate-900">Requests this week</h2>
+                <p className="mt-1 text-sm text-slate-500">
+                  New requests per day, last seven days.
+                </p>
+              </div>
+            </div>
+            <div className="mt-6 h-64">
+              {hasTrendData ? (
+                <Line
+                  data={chartData}
+                  options={{
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                      x: { grid: { display: false } },
+                      y: { beginAtZero: true, suggestedMax: 4, ticks: { precision: 0 } }
+                    }
+                  }}
+                />
+              ) : (
+                <EmptyState
+                  title="No trend data yet"
+                  description="Reservation charts will appear once users begin creating requests."
+                />
+              )}
+            </div>
+          </Card>
+        </div>
+
+        <Card className="flex flex-col">
           <div className="flex items-start justify-between gap-4">
             <div className="flex min-w-0 items-center gap-3">
-              <div className="rounded-2xl bg-brand-100 p-3">
-                <Activity className="h-5 w-5 text-brand-700" />
-              </div>
               <div className="min-w-0">
                 <h2 className="text-lg font-semibold text-slate-900">Recent Activity</h2>
-                <p className="text-sm text-slate-500">Latest actions across the system.</p>
+                <p className="text-sm text-slate-500">Latest actions in the system.</p>
               </div>
             </div>
-            <Link
-              to="/management/reservations"
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700"
-            >
-              Reservation queue
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
           </div>
 
           {recentActivity.length ? (
@@ -221,7 +302,7 @@ export const StaffDashboardPage = () => {
                       <p className="text-sm font-medium leading-6 text-slate-800">
                         {activity.description}
                       </p>
-                      <p className="mt-1 text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
+                      <p className="mt-1 text-xs font-semibold text-slate-400">
                         {formatDateTime(activity.createdAt)}
                       </p>
                     </div>

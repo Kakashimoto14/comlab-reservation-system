@@ -54,7 +54,7 @@ const NotificationList = ({
               ) : null}
             </div>
             <p className="mt-2 text-sm leading-6 text-slate-600">{notification.message}</p>
-            <p className="mt-3 text-xs font-medium uppercase tracking-[0.16em] text-slate-400">
+            <p className="mt-3 text-xs font-medium text-slate-400">
               {formatNotificationTimestamp(notification.createdAt)}
             </p>
           </>
@@ -202,7 +202,7 @@ export const NotificationCenter = () => {
       className={
         isMobile
           ? "fixed inset-x-0 bottom-0 z-50 max-h-[82vh] rounded-t-3xl border border-slate-200 bg-white p-4 shadow-soft"
-          : "absolute right-0 z-20 mt-3 w-[min(22rem,calc(100vw-2rem))] max-w-[22rem] rounded-3xl border border-slate-200 bg-white p-4 shadow-soft"
+          : "absolute right-0 z-20 mt-3 w-[min(22rem,calc(100vw-2rem))] max-w-[22rem] rounded-3xl border border-slate-200 bg-white p-4 shadow-xl shadow-slate-900/10"
       }
     >
       <div className="flex items-start justify-between gap-3">
@@ -266,7 +266,7 @@ export const NotificationCenter = () => {
         aria-expanded={isOpen}
         aria-haspopup={isMobile ? "dialog" : "true"}
         aria-label={unreadCount ? `Open notifications, ${unreadCount} unread` : "Open notifications"}
-        className="relative rounded-2xl border border-slate-200 p-3 text-slate-500 transition hover:bg-slate-50"
+        className="relative grid h-11 w-11 place-items-center rounded-xl border border-slate-200 text-slate-600 transition hover:bg-slate-50"
         onClick={() => setIsOpen((current) => !current)}
       >
         {unreadCount ? (

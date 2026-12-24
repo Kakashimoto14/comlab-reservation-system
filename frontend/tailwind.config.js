@@ -5,16 +5,22 @@ export default {
     extend: {
       colors: {
         brand: {
-          50: "#f4f7fb",
-          100: "#e4ecf8",
-          200: "#c7d7ef",
-          300: "#9eb7e1",
-          400: "#6f90cf",
-          500: "#496fb6",
-          600: "#355692",
-          700: "#2b4474",
-          800: "#26395f",
-          900: "#24314f"
+          50: "#f1f5ff",
+          100: "#e0e9ff",
+          200: "#c2d3ff",
+          300: "#94b0ff",
+          400: "#6088ff",
+          500: "#3565fb",
+          600: "#1a4be8",
+          700: "#143cc4",
+          800: "#14329a",
+          900: "#152c78"
+        },
+        ink: {
+          700: "#1d2942",
+          800: "#121b30",
+          900: "#0b1222",
+          950: "#070c18"
         },
         accent: "#d97706",
         success: "#0f766e",
@@ -22,11 +28,16 @@ export default {
         warning: "#b45309"
       },
       fontFamily: {
-        display: ["Poppins", "ui-sans-serif", "system-ui"],
+        display: ["Archivo", "ui-sans-serif", "system-ui"],
         body: ["Manrope", "ui-sans-serif", "system-ui"]
       },
+      borderRadius: {
+        xl: "8px",
+        "2xl": "10px",
+        "3xl": "14px"
+      },
       boxShadow: {
-        soft: "0 18px 45px -24px rgba(27, 52, 86, 0.35)"
+        soft: "0 1px 2px rgba(11, 18, 34, 0.05)"
       }
     }
   },

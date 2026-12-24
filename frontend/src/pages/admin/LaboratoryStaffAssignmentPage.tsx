@@ -159,7 +159,7 @@ export const LaboratoryStaffAssignmentPage = () => {
           </div>
         ) : filteredAssignments.length ? (
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-200 text-sm">
+            <table className="table-stack min-w-full divide-y divide-slate-200 text-sm">
               <thead>
                 <tr className="text-left text-slate-500">
                   <th className="py-3 pr-4">Laboratory</th>
@@ -172,21 +172,21 @@ export const LaboratoryStaffAssignmentPage = () => {
               <tbody className="divide-y divide-slate-100">
                 {filteredAssignments.map((laboratory: Laboratory) => (
                   <tr key={laboratory.id}>
-                    <td className="py-4 pr-4">
+                    <td data-label="Laboratory" className="py-4 pr-4">
                       <p className="font-semibold text-slate-900">{laboratory.name}</p>
                       <p className="mt-1 text-slate-500">{laboratory.roomCode}</p>
                     </td>
-                    <td className="py-4 pr-4">
+                    <td data-label="Location" className="py-4 pr-4">
                       <p>{laboratory.building}</p>
                       <p className="mt-1 text-slate-500">{laboratory.location ?? "Not specified"}</p>
                     </td>
-                    <td className="py-4 pr-4">
+                    <td data-label="Current Custodian" className="py-4 pr-4">
                       <p className="font-medium text-slate-800">{getStaffLabel(laboratory.custodian)}</p>
                       <p className="mt-1 text-slate-500">
                         {laboratory.custodian?.department ?? "No department"}
                       </p>
                     </td>
-                    <td className="py-4 pr-4">
+                    <td data-label="Status" className="py-4 pr-4">
                       <div className="flex flex-col gap-2">
                         <StatusBadge status={laboratory.status} />
                         <span className="text-xs text-slate-500">
@@ -194,7 +194,7 @@ export const LaboratoryStaffAssignmentPage = () => {
                         </span>
                       </div>
                     </td>
-                    <td className="py-4">
+                    <td data-label="Assignment" className="py-4">
                       <Select
                         value={laboratory.custodianId ?? ""}
                         onChange={(event) =>

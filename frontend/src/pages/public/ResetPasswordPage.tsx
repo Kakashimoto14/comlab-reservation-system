@@ -85,10 +85,7 @@ export const ResetPasswordPage = () => {
       <Card className="w-full max-w-md">
         <div className="space-y-4">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.25em] text-brand-700">
-              Password Updated
-            </p>
-            <h2 className="mt-3 font-display text-3xl font-bold text-slate-900">
+            <h2 className="font-display text-2xl font-bold text-slate-900">
               Your account is ready
             </h2>
             <p className="mt-3 text-sm leading-6 text-slate-600">{successMessage}</p>
@@ -105,10 +102,7 @@ export const ResetPasswordPage = () => {
   return (
     <Card className="w-full max-w-md">
       <div className="mb-8">
-        <p className="text-sm font-semibold uppercase tracking-[0.25em] text-brand-700">
-          Reset Password
-        </p>
-        <h2 className="mt-3 font-display text-3xl font-bold text-slate-900">
+        <h2 className="font-display text-2xl font-bold text-slate-900">
           Choose a new password
         </h2>
         <p className="mt-2 text-sm text-slate-500">

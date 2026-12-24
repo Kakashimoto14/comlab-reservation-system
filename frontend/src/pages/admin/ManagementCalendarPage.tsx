@@ -247,7 +247,7 @@ export const ManagementCalendarPage = () => {
                       >
                         Edit
                       </Button>
-                      <Button variant="danger" onClick={() => setEventToDelete(event)}>
+                      <Button variant="dangerQuiet" onClick={() => setEventToDelete(event)}>
                         Delete
                       </Button>
                     </div>
